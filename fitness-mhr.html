@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fitness Challange with Mahir &amp; #Be Healthy</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #000000;
+      color: #FFFFF0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      background-color: #000000;
+      border: 2px solid #808080;
+      border-radius: 22px;
+      padding: 22px;
+    }
+
+    .quote-banner {
+      background-color: #000000;
+      border: 1px solid #00FF00;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #00FFFF;
+      margin-bottom: 16px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .title-wrap h1 {
+      font-size: 24px;
+      color: #FFFF00;
+      letter-spacing: 0.3px;
+    }
+
+    .title-wrap p {
+      font-size: 12px;
+      color: #FFFFFF;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background-color: #000000;
+      border: 1px solid #808080;
+      border-radius: 12px;
+      padding: 7px 11px;
+      text-align: center;
+      min-width: 68px;
+      color: #FFFFFF;
+    }
+
+    .badge span {
+      display: block;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #FFFF00;
+      font-weight: 700;
+    }
+
+    .badge strong {
+      font-size: 17px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .sound-btn {
+      background-color: #000000;
+      border: 2px solid #FFFF00;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tier-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .tier-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tier-btn {
+      background-color: #000000;
+      color: #FFFFFF;
+      border: 1px solid #808080;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tier-btn.active {
+      background-color: #000FFF;
+      border: 2px solid #FFFF00;
+      color: #FFFFFF;
+    }
+
+    .arena {
+      background-color: #000000;
+      border: 1px solid #808080;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .stage-top {
+      display: grid;
+      grid-template-columns: 128px 1fr;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .stage-top {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .art-box {
+        margin: 0 auto;
+      }
+    }
+
+    .art-box {
+      width: 128px;
+      height: 104px;
+      border-radius: 14px;
+      background-color: #FFFFFF;
+      border: 2px solid #808080;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage-pill {
+      display: inline-block;
+      background-color: #000000;
+      color: #00FF00;
+      border: 1px solid #00FF00;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    #exerciseName {
+      font-size: 23px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    #exerciseCue {
+      font-size: 13px;
+      color: #808080;
+      line-height: 1.38;
+    }
+
+    .tempo-box {
+      background-color: #000000;
+      border: 1px solid #808080;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+    }
+
+    .tempo-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: #FFFF00;
+    }
+
+    .tempo-track {
+      width: 100%;
+      height: 13px;
+      background-color: #808080;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #tempoBar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00FF00 0%, #FFFF00 35%, #FF0000 70%, #0000FF 100%);
+    }
+
+    .counter-display {
+      text-align: center;
+      margin: 8px 0 14px;
+    }
+
+    .big-num {
+      font-size: 44px;
+      font-weight: 900;
+      color: #00FF00;
+      line-height: 1;
+    }
+
+    .sub-target {
+      font-size: 12.5px;
+      color: #FFFFFF;
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px;
+      border: 2px solid #FFFF00;
+      border-radius: 14px;
+      background-color: #000FFF;
+      color: #FFFFFF;
+      font-size: 16.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-sec {
+      padding: 10px;
+      border-radius: 11px;
+      background-color: #000000;
+      color: #FFFFFF;
+      border: 1px solid #808080;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sec:hover {
+      border-color: #FFFF00;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #808080;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <div class="quote-banner" id="quoteBanner">
+      "Discipline is choosing between what you want now and the strength you build tomorrow."
+    </div>
+
+    <header>
+      <div class="title-wrap">
+        <h1>Fitness Challenge with Mahir!</h1>
+        <p>Do Exerscise &amp; #Be_healthy</p>
+      </div>
+
+      <div class="top-right">
+        <div class="badge">
+          <span>XP</span>
+          <strong id="xpVal">0</strong>
+        </div>
+        <div class="badge">
+          <span>Reps</span>
+          <strong id="totalRepsVal">0</strong>
+        </div>
+        <div class="badge">
+          <span>Streak</span>
+          <strong id="streakVal">0</strong>
+        </div>
+        <button class="sound-btn" id="soundToggleBtn">Beeps On</button>
+      </div>
+    </header>
+
+    <div class="tier-row" id="tierRow">
+      <button class="tier-btn active" data-tier="0">Tier 1<br>Home Starter</button>
+      <button class="tier-btn" data-tier="1">Tier 2<br>Skip &amp; Core</button>
+      <button class="tier-btn" data-tier="2">Tier 3<br>Strict Push</button>
+      <button class="tier-btn" data-tier="3">Tier 4<br>Floor Finisher</button>
+    </div>
+
+    <div class="arena">
+      <div class="stage-top">
+        <div class="art-box" id="exerciseArt"></div>
+        <div>
+          <div class="stage-pill" id="stageLabel">ROUND 1 - PUSH</div>
+          <div id="exerciseName">Standard Push-Ups</div>
+          <div id="exerciseCue">Hands slightly wider than shoulders, core tight, chest near floor, press up.</div>
+        </div>
+      </div>
+
+      <div class="tempo-box">
+        <div class="tempo-header">
+          <span id="tempoPhase">MUSICAL TEMPO: LOWER - PAUSE - DRIVE</span>
+          <span id="tempoSec">0.0s</span>
+        </div>
+        <div class="tempo-track">
+          <div id="tempoBar"></div>
+        </div>
+      </div>
+
+      <div class="counter-display">
+        <div class="big-num" id="mainCounter">0 / 12</div>
+        <div class="sub-target" id="subStatus">Press SPACE or tap below after each rep - listen for tempo beeps</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" id="repBtn">+1 REP</button>
+        <div class="secondary-row">
+          <button class="btn-sec" id="restBtn">25s Rest Timer</button>
+          <button class="btn-sec" id="skipBtn">Next Exercise</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span id="workoutSummary">Completed Circuits: 0</span>
+      <button class="btn-sec" id="resetSaveBtn" style="padding: 5px 10px; font-size: 11px;">Reset Stats</button>
+    </footer>
+  </div>
+
+  <script>
+    const MOTIVATION_QUOTES = [
+      '"Discipline is choosing between what you want now and the strength you build tomorrow."',
+      '"Hard days are the ones that count most - if you can stay focused when your legs feel heavy, you are building real resilience."',
+      '"Control the tempo, control the muscle. Speed is easy; precision builds strength."',
+      '"Speed comes from relaxation and control; forcing every move wastes energy, while smooth timing makes hard work look effortless."',
+      '"Individual talent wins moments, but showing up for your team - and for your own standards - every single practice wins the long game."',
+      '"Treat every warm-up, drill, and small adjustment seriously - the fundamentals you respect today decide how you perform under pressure"'
+    ];
+    document.getElementById('quoteBanner').textContent =
+      MOTIVATION_QUOTES[Math.floor(Math.random() * MOTIVATION_QUOTES.length)];
+
+    const TIERS = [
+      {
+        name: "Home Starter",
+        xpMult: 1.0,
+        rounds: [
+          { type: "rep", art: "pushup", tag: "ROUND 1 - PUSH", name: "Standard Push-Ups", target: 10, tempo: [2, 0.5, 1], cue: "Straight line from head to heels/knees, chest near floor, press smooth." },
+          { type: "rep", art: "skip", tag: "ROUND 2 - SKIPPING", name: "Jump Rope Skipping", target: 30, tempo: [0.5, 0, 0.5], cue: "Light bounces on balls of feet, elbows tucked, small wrist flicks." },
+          { type: "rep", art: "squat", tag: "ROUND 3 - LEGS", name: "Bodyweight Squats", target: 15, tempo: [2, 0.5, 1], cue: "Hips back and down, chest proud, push evenly through mid-foot/heels." },
+          { type: "hold", art: "plank", tag: "ROUND 4 - CORE", name: "Forearm Plank Hold", target: 30, tempo: [1, 1, 1], cue: "Elbows under shoulders, squeeze glutes and abs, breathe steady." }
+        ]
+      },
+      {
+        name: "Skip & Core",
+        xpMult: 1.3,
+        rounds: [
+          { type: "rep", art: "skip", tag: "ROUND 1 - CARDIO SKIP", name: "Alternate-Foot Skipping", target: 40, tempo: [0.45, 0, 0.45], cue: "Jogging rhythm with a jump rope (or shadow rope) to build endurance." },
+          { type: "rep", art: "lunge", tag: "ROUND 2 - SINGLE LEG", name: "Reverse Lunges", target: 14, tempo: [2, 0.5, 1], cue: "Step back smoothly, lower back knee softly, drive front heel to stand." },
+          { type: "rep", art: "climber", tag: "ROUND 3 - CORE & CARDIO", name: "Mountain Climbers", target: 24, tempo: [0.6, 0, 0.6], cue: "Plank shoulders stacked over hands; drive knees forward without hip bounce." },
+          { type: "hold", art: "plank", tag: "ROUND 4 - CORE", name: "Hollow Body Hold", target: 30, tempo: [1, 1, 1], cue: "Press lower back flat into the floor, lift shoulders and straight legs." }
+        ]
+      },
+      {
+        name: "Strict Push",
+        xpMult: 1.6,
+        rounds: [
+          { type: "rep", art: "pushup", tag: "ROUND 1 - TEMPO PUSH", name: "3s Eccentric Push-Ups", target: 10, tempo: [3, 1, 1], cue: "3 seconds lowering down, 1s pause above floor, 1s strong press up." },
+          { type: "rep", art: "pushup", tag: "ROUND 2 - TRICEPS", name: "Diamond / Close Push-Ups", target: 10, tempo: [2.5, 0.5, 1], cue: "Hands closer together under chest; keep elbows from flaring wide." },
+          { type: "rep", art: "squat", tag: "ROUND 3 - LEGS", name: "Bulgarian Split Squats", target: 12, tempo: [2.5, 0.5, 1], cue: "Back foot resting on a low couch/chair (6 per side); tall torso." },
+          { type: "rep", art: "skip", tag: "ROUND 4 - SPEED SKIP", name: "Fast High-Knee Skips", target: 36, tempo: [0.4, 0, 0.4], cue: "Lift knees higher on each skip for extra heart-rate and hip-flexor work." }
+        ]
+      },
+      {
+        name: "Floor Finisher",
+        xpMult: 2.0,
+        rounds: [
+          { type: "rep", art: "pushup", tag: "ROUND 1 - SHOULDERS", name: "Pike Push-Ups", target: 10, tempo: [2.5, 0.5, 1], cue: "Hips raised high in an inverted V; lower crown of head toward floor." },
+          { type: "rep", art: "squat", tag: "ROUND 2 - EXPLOSIVE LEGS", name: "Squat-to-Tiptoe Calf Raise", target: 16, tempo: [2, 0.5, 1], cue: "Full squat, then drive up and finish tall on your toes for calves." },
+          { type: "rep", art: "burpee", tag: "ROUND 3 - FULL BODY", name: "Sprawl / Step-Back Burpees", target: 10, tempo: [1.2, 0, 1.2], cue: "Hands down, step/hop feet back to plank, return feet in, stand tall." },
+          { type: "hold", art: "plank", tag: "ROUND 4 - FINISHER", name: "Plank Hold Finisher", target: 40, tempo: [1, 1, 1], cue: "Final core brace - keep breathing smoothly through the burn." }
+        ]
+      }
+    ];
+
+    const ART_SVGS = {
+      pushup: `<svg width="112" height="88" viewBox="0 0 112 88" fill="none">
+        <rect x="8" y="72" width="96" height="6" rx="3" fill="#808080"/>
+        <circle cx="84" cy="43" r="7" fill="#FFFF00"/>
+        <path d="M52 56 L78 48" stroke="#0000FF" stroke-width="10" stroke-linecap="round"/>
+        <path d="M22 65 L52 56" stroke="#000000" stroke-width="8" stroke-linecap="round"/>
+        <path d="M71 50 L69 72" stroke="#FFFF00" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M22 65 L15 72" stroke="#FF0000" stroke-width="5.5" stroke-linecap="round"/>
+      </svg>`,
+      skip: `<svg width="112" height="88" viewBox="0 0 112 88" fill="none">
+        <rect x="12" y="74" width="88" height="4" rx="2" fill="#808080"/>
+        <path d="M34 52 Q56 14 78 52" stroke="#FF0000" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/>
+        <circle cx="56" cy="25" r="6.5" fill="#FFFF00"/>
+        <line x1="56" y1="32" x2="56" y2="52" stroke="#0000FF" stroke-width="8" stroke-linecap="round"/>
+        <path d="M56 37 L34 52 M56 37 L78 52" stroke="#FFFF00" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M56 52 L47 68 M56 52 L65 68" stroke="#000000" stroke-width="5.5" stroke-linecap="round"/>
+      </svg>`,
+      squat: `<svg width="112" height="88" viewBox="0 0 112 88" fill="none">
+        <rect x="12" y="74" width="88" height="4" rx="2" fill="#808080"/>
+        <circle cx="58" cy="26" r="6.5" fill="#FFFF00"/>
+        <path d="M58 33 L46 52 L65 55 L62 74" stroke="#0000FF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M55 36 L77 34" stroke="#FFFF00" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M65 55 L62 74" stroke="#000000" stroke-width="6" stroke-linecap="round"/>
+      </svg>`,
+      lunge: `<svg width="112" height="88" viewBox="0 0 112 88" fill="none">
+        <rect x="12" y="74" width="88" height="4" rx="2" fill="#808080"/>
+        <circle cx="56" cy="21" r="6.5" fill="#FFFF00"/>
+        <line x1="56" y1="28" x2="56" y2="51" stroke="#0000FF" stroke-width="8" stroke-linecap="round"/>
+        <path d="M56 51 L72 53 L74 74" stroke="#000000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M56 51 L38 61 L32 74" stroke="#000000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      climber: `<svg width="112" height="88" viewBox="0 0 112 88" fill="none">
+        <rect x="8" y="72" width="96" height="4" rx="2" fill="#808080"/>
+        <circle cx="82" cy="41" r="6.5" fill="#FFFF00"/>
+        <line x1="24" y1="61" x2="76" y2="46" stroke="#0000FF" stroke-width="8" stroke-linecap="round"/>
+        <line x1="70" y1="48" x2="70" y2="72" stroke="#FFFF00" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M24 61 L52 55 L58 70" stroke="#000000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      plank: `<svg width="112" height="88" viewBox="0 0 112 88" fill="none">
+        <rect x="8" y="72" width="96" height="4" rx="2" fill="#808080"/>
+        <circle cx="84" cy="48" r="6.5" fill="#FFFF00"/>
+        <line x1="22" y1="66" x2="78" y2="52" stroke="#0000FF" stroke-width="8" stroke-linecap="round"/>
+        <line x1="70" y1="54" x2="70" y2="72" stroke="#FFFF00" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="22" y1="66" x2="48" y2="59" stroke="#000000" stroke-width="6.5" stroke-linecap="round"/>
+      </svg>`,
+      burpee: `<svg width="112" height="88" viewBox="0 0 112 88" fill="none">
+        <rect x="12" y="74" width="88" height="4" rx="2" fill="#808080"/>
+        <circle cx="56" cy="19" r="6.5" fill="#FFFF00"/>
+        <line x1="56" y1="26" x2="56" y2="53" stroke="#0000FF" stroke-width="8" stroke-linecap="round"/>
+        <path d="M56 31 L40 15 M56 31 L72 15" stroke="#FFFF00" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M56 53 L44 74 M56 53 L68 74" stroke="#000000" stroke-width="6" stroke-linecap="round"/>
+      </svg>`
+    };
+
+    let beepsEnabled = true;
+    let audioCtx = null;
+
+    function playNote(freq, dur = 0.11, wave = 'sine', vol = 0.12) {
+      if (!beepsEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      beepsEnabled = !beepsEnabled;
+      document.getElementById('soundToggleBtn').textContent = beepsEnabled ? 'Beeps On' : 'Muted';
+      if (beepsEnabled) playNote(660, 0.1, 'triangle');
+    });
+
+    const saved = JSON.parse(localStorage.getItem('caliArenaV2Save') || '{}');
+    let xp = saved.xp || 0;
+    let totalReps = saved.totalReps || 0;
+    let circuitsDone = saved.circuitsDone || 0;
+    let streak = saved.streak || 0;
+
+    let currentTier = 0;
+    let roundIdx = 0;
+    let currentProgress = 0;
+    let resting = false;
+    let restLeft = 0;
+    let tempoElapsed = 0;
+    let lastPhaseKey = '';
+    let holdPaused = false;
+    let lastTs = performance.now();
+
+    function saveProgress() {
+      localStorage.setItem('caliArenaV2Save', JSON.stringify({
+        xp, totalReps, circuitsDone, streak
+      }));
+      document.getElementById('xpVal').textContent = String(Math.round(xp));
+      document.getElementById('totalRepsVal').textContent = String(totalReps);
+      document.getElementById('streakVal').textContent = String(streak);
+      document.getElementById('workoutSummary').textContent = `Completed Circuits: ${circuitsDone}`;
+    }
+
+    function activeExercise() {
+      return TIERS[currentTier].rounds[roundIdx];
+    }
+
+    function renderStage() {
+      const tier = TIERS[currentTier];
+      const ex = activeExercise();
+
+      document.getElementById('exerciseArt').innerHTML = ART_SVGS[ex.art] || ART_SVGS.pushup;
+      document.getElementById('stageLabel').textContent = `${ex.tag} (${roundIdx + 1}/${tier.rounds.length})`;
+      document.getElementById('exerciseName').textContent = ex.name;
+      document.getElementById('exerciseCue').textContent = ex.cue;
+
+      const repBtn = document.getElementById('repBtn');
+      const subStatus = document.getElementById('subStatus');
+
+      if (resting) {
+        document.getElementById('mainCounter').textContent = `${Math.ceil(restLeft)}s`;
+        subStatus.textContent = "Shake out & breathe - next exercise starts automatically!";
+        repBtn.textContent = "SKIP REST & START ROUND";
+      } else if (ex.type === 'hold') {
+        document.getElementById('mainCounter').textContent = `${Math.floor(currentProgress)}s / ${ex.target}s`;
+        subStatus.textContent = "Hold steady form while the timer counts down";
+        repBtn.textContent = holdPaused ? "RESUME HOLD" : "PAUSE HOLD";
+      } else {
+        document.getElementById('mainCounter').textContent = `${currentProgress} / ${ex.target}`;
+        subStatus.textContent = "Follow the musical tempo cues, then press SPACE or tap";
+        repBtn.textContent = "+1 CLEAN REP (OR SPACE)";
+      }
+    }
+
+    function advanceRound() {
+      const tier = TIERS[currentTier];
+      currentProgress = 0;
+      tempoElapsed = 0;
+      lastPhaseKey = '';
+      holdPaused = false;
+
+      if (roundIdx + 1 < tier.rounds.length) {
+        roundIdx++;
+        resting = true;
+        restLeft = 25;
+        playNote(784, 0.14, 'triangle');
+      } else {
+        circuitsDone += 1;
+        streak += 1;
+        xp += Math.round(160 * tier.xpMult);
+        roundIdx = 0;
+        resting = true;
+        restLeft = 35;
+        playNote(523.25, 0.11, 'triangle');
+        setTimeout(() => playNote(659.25, 0.11, 'triangle'), 110);
+        setTimeout(() => playNote(783.99, 0.18, 'triangle'), 220);
+      }
+      saveProgress();
+      renderStage();
+    }
+
+    function logRep() {
+      if (resting) {
+        resting = false;
+        restLeft = 0;
+        lastPhaseKey = '';
+        playNote(587.33, 0.1, 'sine');
+        renderStage();
+        return;
+      }
+
+      const ex = activeExercise();
+      if (ex.type === 'hold') {
+        holdPaused = !holdPaused;
+        renderStage();
+        return;
+      }
+
+      currentProgress += 1;
+      totalReps += 1;
+      xp += Math.round(12 * TIERS[currentTier].xpMult);
+      tempoElapsed = 0;
+      lastPhaseKey = '';
+      playNote(880, 0.09, 'sine', 0.12);
+
+      if (currentProgress >= ex.target) {
+        advanceRound();
+      } else {
+        saveProgress();
+        renderStage();
+      }
+    }
+
+    document.getElementById('repBtn').addEventListener('click', logRep);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        logRep();
+      }
+    });
+
+    document.getElementById('restBtn').addEventListener('click', () => {
+      resting = true;
+      restLeft = 25;
+      lastPhaseKey = '';
+      renderStage();
+    });
+
+    document.getElementById('skipBtn').addEventListener('click', () => {
+      resting = false;
+      currentProgress = 0;
+      tempoElapsed = 0;
+      lastPhaseKey = '';
+      roundIdx = (roundIdx + 1) % TIERS[currentTier].rounds.length;
+      renderStage();
+    });
+
+    document.querySelectorAll('.tier-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTier = Number(btn.dataset.tier);
+        roundIdx = 0;
+        currentProgress = 0;
+        resting = false;
+        tempoElapsed = 0;
+        lastPhaseKey = '';
+        renderStage();
+      });
+    });
+
+    document.getElementById('resetSaveBtn').addEventListener('click', () => {
+      xp = 0;
+      totalReps = 0;
+      circuitsDone = 0;
+      streak = 0;
+      saveProgress();
+    });
+
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+
+      const ex = activeExercise();
+      const tempoBar = document.getElementById('tempoBar');
+      const tempoPhase = document.getElementById('tempoPhase');
+      const tempoSec = document.getElementById('tempoSec');
+
+      if (resting) {
+        restLeft -= dt;
+        tempoPhase.textContent = "REST & BREATHE";
+        tempoSec.textContent = `${Math.max(0, restLeft).toFixed(1)}s`;
+        tempoBar.style.width = `${Math.max(0, Math.min(100, (restLeft / 25) * 100))}%`;
+
+        if (restLeft <= 0) {
+          resting = false;
+          lastPhaseKey = '';
+          playNote(659.25, 0.14, 'triangle');
+        }
+        renderStage();
+        return;
+      }
+
+      if (ex.type === 'hold') {
+        if (!holdPaused) {
+          currentProgress += dt;
+          xp += dt * 4 * TIERS[currentTier].xpMult;
+          const wholeSec = Math.floor(currentProgress);
+          const secKey = `hold-${wholeSec}`;
+          if (wholeSec > 0 && lastPhaseKey !== secKey) {
+            lastPhaseKey = secKey;
+            playNote(wholeSec % 5 === 0 ? 784 : 523.25, 0.07, 'sine', 0.09);
+          }
+          if (currentProgress >= ex.target) {
+            totalReps += ex.target;
+            advanceRound();
+            return;
+          }
+        }
+        tempoPhase.textContent = holdPaused ? "HOLD PAUSED" : "ISOMETRIC HOLD - STEADY BREATH";
+        tempoSec.textContent = `${currentProgress.toFixed(1)}s`;
+        tempoBar.style.width = `${Math.min(100, (currentProgress / ex.target) * 100)}%`;
+        saveProgress();
+        renderStage();
+      } else {
+        const [tDown, tPause, tUp] = ex.tempo;
+        const cycle = Math.max(0.2, tDown + tPause + tUp);
+        tempoElapsed = (tempoElapsed + dt) % cycle;
+
+        if (tempoElapsed < tDown) {
+          if (lastPhaseKey !== 'down') {
+            lastPhaseKey = 'down';
+            playNote(440, 0.09, 'triangle', 0.1);
+          }
+          tempoPhase.textContent = `1. LOWER / MOVE (${tDown}s)`;
+          tempoBar.style.width = `${(tempoElapsed / Math.max(0.1, tDown)) * 100}%`;
+        } else if (tempoElapsed < tDown + tPause && tPause > 0) {
+          if (lastPhaseKey !== 'pause') {
+            lastPhaseKey = 'pause';
+            playNote(349.23, 0.09, 'sine', 0.09);
+          }
+          tempoPhase.textContent = `2. PAUSE / HOLD (${tPause}s)`;
+          tempoBar.style.width = "100%";
+        } else {
+          if (lastPhaseKey !== 'up') {
+            lastPhaseKey = 'up';
+            playNote(587.33, 0.09, 'triangle', 0.11);
+          }
+          const upElapsed = tempoElapsed - (tDown + tPause);
+          const upProgress = upElapsed / Math.max(0.1, tUp);
+          tempoPhase.textContent = `3. DRIVE / RETURN (${tUp}s)`;
+          tempoBar.style.width = `${Math.max(0, (1 - upProgress) * 100)}%`;
+        }
+        tempoSec.textContent = `${tempoElapsed.toFixed(1)}s`;
+      }
+    }
+
+    saveProgress();
+    renderStage();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
