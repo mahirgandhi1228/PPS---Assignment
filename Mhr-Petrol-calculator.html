@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Mahir's Petrol Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #090c10;
+      --bg-surface: #121720;
+      --bg-elevated: #1a212e;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(255, 159, 28, 0.35);
+      --accent-amber: #ff9f1c;
+      --accent-amber-dark: #d97706;
+      --accent-green: #00e676;
+      --accent-red: #ff3b30;
+      --accent-cyan: #38bdf8;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-display: 'Chakra Petch', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(255, 159, 28, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 100%, rgba(0, 230, 118, 0.05), transparent 40%);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .cockpit-header {
+      background: linear-gradient(145deg, var(--bg-surface), #0e131b);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-block h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 3vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      background: rgba(255, 159, 28, 0.15);
+      color: var(--accent-amber);
+      border: 1px solid var(--border-glow);
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+    }
+
+    .scooter-specs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--text-secondary);
+    }
+
+    .spec-chip {
+      background: var(--bg-elevated);
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .rate-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .rate-panel label {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .rate-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    .rate-input-wrap input {
+      width: 88px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-glow);
+      color: var(--accent-amber);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 6px;
+      text-align: right;
+    }
+
+    .rate-link {
+      font-size: 0.74rem;
+      color: var(--accent-cyan);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.5);
+      white-space: nowrap;
+    }
+
+    /* Main Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 880px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr 1.2fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: var(--bg-elevated);
+      color: var(--accent-cyan);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* 3-Field Form */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 480px) {
+      .form-row-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .field-hint { font-weight: 400; color: var(--text-muted); font-size: 0.72rem; }
+
+    input[type="number"], input[type="date"] {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus { border-color: var(--accent-amber); }
+
+    .quick-rupees { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .chip-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover { border-color: var(--accent-amber); color: var(--accent-amber); }
+
+    details.advanced-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    details.advanced-box summary {
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      user-select: none;
+    }
+
+    .advanced-inner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .alert-banner {
+      display: none;
+      background: rgba(255, 59, 48, 0.14);
+      border: 1px solid rgba(255, 59, 48, 0.45);
+      color: #fca5a5;
+      font-size: 0.8rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-amber), var(--accent-amber-dark));
+      color: #090c10;
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 159, 28, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.99); }
+
+    /* Virtual Fuel Meter */
+    .gauge-container {
+      background: #0b0f16;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .gauge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gauge-litres {
+      font-family: var(--font-mono);
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    .gauge-litres span {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .gauge-status {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 230, 118, 0.14);
+      color: var(--accent-green);
+      letter-spacing: 0.4px;
+    }
+
+    .gauge-status.warn {
+      background: rgba(255, 59, 48, 0.16);
+      color: var(--accent-red);
+    }
+
+    .led-strip-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .led-label { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; }
+    .led-label.e { color: var(--accent-red); }
+    .led-label.f { color: var(--accent-green); }
+
+    .led-segments {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 5px;
+      height: 30px;
+    }
+
+    .led-bar {
+      background: #1b2230;
+      border-radius: 4px;
+      transition: all 0.3s ease;
+    }
+
+    .led-bar.active-red { background: var(--accent-red); box-shadow: 0 0 10px rgba(255, 59, 48, 0.6); }
+    .led-bar.active-amber { background: var(--accent-amber); box-shadow: 0 0 10px rgba(255, 159, 28, 0.55); }
+    .led-bar.active-green { background: var(--accent-green); box-shadow: 0 0 10px rgba(0, 230, 118, 0.55); }
+
+    .gauge-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Metric Tiles */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 420px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+
+    .metric-tile {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .metric-tile.highlight {
+      border-color: var(--border-glow);
+      background: linear-gradient(160deg, rgba(255, 159, 28, 0.12), var(--bg-elevated));
+    }
+
+    .metric-tile.highlight-cyan {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.1), var(--bg-elevated));
+    }
+
+    .metric-label { font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px; }
+    .metric-value { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; color: var(--text-primary); }
+    .metric-sub { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* History Table */
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+    .btn-secondary.danger:hover { border-color: var(--accent-red); color: var(--accent-red); }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #0d121a;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    td { font-family: var(--font-mono); font-size: 0.8rem; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      padding: 24px 12px;
+      white-space: normal;
+    }
+
+    .del-row-btn {
+      background: rgba(255, 59, 48, 0.12);
+      color: var(--accent-red);
+      border: 1px solid rgba(255, 59, 48, 0.3);
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .del-row-btn:hover { background: rgba(255, 59, 48, 0.25); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="cockpit-header">
+      <div class="brand-block">
+        <h1>
+          Mahir's Petrol Calculator
+          <span class="brand-badge">My Jupiter</span>
+        </h1>
+        <div class="scooter-specs-bar">
+          <span class="spec-chip"> TVS Jupiter 110 BS6</span>
+          <span class="spec-chip">6.0 L Tank</span>
+          <span class="spec-chip">1.2 L Pump Safe Zone</span>
+        </div>
+      </div>
+
+      <div class="rate-panel">
+        <div>
+          <label for="petrolRate">Pune Petrol (₹/L)</label>
+          <a class="rate-link" href="https://www.mypetrolprice.com/24/Petrol-price-in-Pune" target="_blank" rel="noopener noreferrer">Verify Pune Rate ↗</a>
+        </div>
+        <div class="rate-input-wrap">
+          <span>₹</span>
+          <input type="number" id="petrolRate" step="0.01" min="1" value="111.90" />
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-grid">
+      <!-- Left Card: 3 Simple Inputs -->
+      <section class="card">
+        <div class="card-title">
+          <span>1. Today's Observations</span>
+          <span class="pill-tag">3 Inputs Only</span>
+        </div>
+
+        <form id="calcForm" class="form-stack">
+          <div class="form-row-2">
+            <div class="field-group">
+              <label for="entryDate">Today's Date</label>
+              <input type="date" id="entryDate" required />
+            </div>
+
+            <div class="field-group">
+              <label for="currentOdo">Odometer (km) <span class="field-hint">Speedo</span></label>
+              <input type="number" id="currentOdo" step="0.1" min="0" placeholder="e.g. 14250" required />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="rupeesPaid">Petrol Filled Today (₹) <span class="field-hint">Leave 0 if just checking</span></label>
+            <input type="number" id="rupeesPaid" step="1" min="0" value="0" required />
+          </div>
+
+          <div class="quick-rupees">
+            <button type="button" class="chip-btn" onclick="setRupees(0)">₹0 Check</button>
+            <button type="button" class="chip-btn" onclick="setRupees(100)">₹100</button>
+            <button type="button" class="chip-btn" onclick="setRupees(200)">₹200</button>
+            <button type="button" class="chip-btn" onclick="setRupees(300)">₹300</button>
+            <button type="button" class="chip-btn" onclick="setRupees(500)">₹500</button>
+          </div>
+
+          <details class="advanced-box">
+            <summary>Auto-Tracked Tank &amp; Mileage Calibration (Optional)</summary>
+            <div class="advanced-inner">
+              <div class="field-group">
+                <label for="prevFuelLitres">Fuel Before Fill (L)</label>
+                <input type="number" id="prevFuelLitres" step="0.01" min="0" max="6" value="1.79" />
+              </div>
+              <div class="field-group">
+                <label for="prevOdo">Last Logged Odo (km)</label>
+                <input type="number" id="prevOdo" step="0.1" min="0" value="0" />
+              </div>
+              <div class="field-group">
+                <label for="mileage">City Mileage (km/L)</label>
+                <input type="number" id="mileage" step="0.5" min="10" max="90" value="50" />
+              </div>
+            </div>
+          </details>
+
+          <div id="overflowAlert" class="alert-banner"></div>
+
+          <button type="submit" class="btn-primary">Calculate &amp; Save</button>
+        </form>
+      </section>
+
+      <!-- Right Card: Auto-Calculated Results -->
+      <section class="card">
+        <div class="card-title">
+          <span>2. Range &amp; Pace Forecast</span>
+          <span class="pill-tag" id="addedLitresBadge">+0.00 L added</span>
+        </div>
+
+        <div class="gauge-container">
+          <div class="gauge-header">
+            <div class="gauge-litres" id="totalLitresDisplay">1.79 <span>/ 6.0 L</span></div>
+            <div class="gauge-status" id="gaugeStatusBadge">PUMP PROTECTED</div>
+          </div>
+
+          <div class="led-strip-wrap">
+            <span class="led-label e">E</span>
+            <div class="led-segments" id="ledSegments"></div>
+            <span class="led-label f">F</span>
+          </div>
+
+          <div class="gauge-legend">
+            <span>Bars 1–2: 1.2 L BS6 Pump Cushion</span>
+            <span id="usableFuelText">0.59 L Usable Above Cushion</span>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-tile highlight-cyan">
+            <div class="metric-label">Auto Distance / Day</div>
+            <div class="metric-value" id="autoDailyKmDisplay">-- km / day</div>
+            <div class="metric-sub" id="autoDailyKmSub">Calculated from your logs</div>
+          </div>
+
+          <div class="metric-tile highlight">
+            <div class="metric-label">How Long It Will Last</div>
+            <div class="metric-value" id="howLongDisplay">-- days</div>
+            <div class="metric-sub" id="expectedDateSub">Refill by: --</div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-label">Refill Alert Odometer</div>
+            <div class="metric-value" id="targetOdoDisplay">-- km</div>
+            <div class="metric-sub" id="safeRangeSub">Safe range: -- km</div>
+          </div>
+
+          <div class="metric-tile">
+            <div class="metric-label">Running Cost</div>
+            <div class="metric-value" id="costPerKmDisplay">₹2.24 / km</div>
+            <div class="metric-sub" id="tankPercentSub">Tank fill: 29.8%</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Card: Saved History -->
+    <section class="card">
+      <div class="card-title">
+        <span>3. Saved Daily Petrol History</span>
+        <div class="history-actions">
+          <button type="button" class="btn-secondary" onclick="exportCSV()">Export CSV</button>
+          <button type="button" class="btn-secondary danger" onclick="clearHistory()">Clear Log</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Odometer</th>
+              <th>Auto km/day</th>
+              <th>Filled (₹ / L)</th>
+              <th>Fuel Left</th>
+              <th>Lasts For</th>
+              <th>Refill By Date</th>
+              <th>Refill Odo</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Locked 2020 TVS Jupiter 110 BS6 Constants
+    const TANK_CAPACITY = 6.0;
+    const PUMP_CUSHION = 1.2;
+    const DEFAULT_FALLBACK_KM_DAY = 2.5; // Used only on your very first entry before 2 dates exist
+    const STORAGE_KEY_HISTORY = 'mahir_jupiter_petrol_history_v2';
+    const STORAGE_KEY_STATE = 'mahir_jupiter_petrol_state_v2';
+
+    const el = (id) => document.getElementById(id);
+
+    function buildLedBars() {
+      const container = el('ledSegments');
+      container.innerHTML = '';
+      for (let i = 1; i <= 12; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'led-bar';
+        bar.dataset.index = i;
+        container.appendChild(bar);
+      }
+    }
+
+    function setRupees(amount) {
+      el('rupeesPaid').value = amount;
+    }
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDisplayDate(dateObj) {
+      return dateObj.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function addDays(baseDateStr, daysToAdd) {
+      const dt = parseLocalDate(baseDateStr);
+      dt.setDate(dt.getDate() + Math.max(0, Math.floor(daysToAdd)));
+      return dt;
+    }
+
+    function updateGaugeVisuals(totalLitres, usableLitres) {
+      const litBars = Math.round((totalLitres / TANK_CAPACITY) * 12);
+      const bars = document.querySelectorAll('.led-bar');
+
+      bars.forEach((bar, idx) => {
+        const barNum = idx + 1;
+        bar.className = 'led-bar';
+        if (barNum <= litBars) {
+          if (barNum <= 2) {
+            bar.classList.add('active-red');
+          } else if (barNum <= 5) {
+            bar.classList.add('active-amber');
+          } else {
+            bar.classList.add('active-green');
+          }
+        }
+      });
+
+      el('totalLitresDisplay').innerHTML = `${totalLitres.toFixed(2)} <span>/ ${TANK_CAPACITY.toFixed(1)} L</span>`;
+      el('usableFuelText').textContent = `${usableLitres.toFixed(2)} L Usable Above Cushion`;
+
+      const statusBadge = el('gaugeStatusBadge');
+      if (totalLitres <= PUMP_CUSHION) {
+        statusBadge.textContent = 'REFILL NOW (CUSHION ZONE)';
+        statusBadge.className = 'gauge-status warn';
+      } else {
+        statusBadge.textContent = 'PUMP PROTECTED';
+        statusBadge.className = 'gauge-status';
+      }
+    }
+
+    function getHistory() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveHistory(rows) {
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(rows));
+    }
+
+    // Automatically computes your real km/day from your earliest logged entry up to today
+    function calculateAutoDailyKm(currentDateStr, currentOdo, historyRows) {
+      if (!historyRows || historyRows.length === 0) {
+        return {
+          kmPerDay: DEFAULT_FALLBACK_KM_DAY,
+          sourceNote: 'Baseline pace (updates automatically on 2nd log)'
+        };
+      }
+
+      // Oldest entry is at the end of the array because new entries are unshifted to index 0
+      const oldest = historyRows[historyRows.length - 1];
+      const latest = historyRows[0];
+
+      const startDt = parseLocalDate(oldest.rawDate);
+      const currDt = parseLocalDate(currentDateStr);
+      const diffMs = currDt - startDt;
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      const totalKmSinceStart = currentOdo - Number(oldest.odo);
+
+      if (diffDays >= 1 && totalKmSinceStart > 0) {
+        const avg = totalKmSinceStart / diffDays;
+        return {
+          kmPerDay: avg,
+          sourceNote: `${totalKmSinceStart.toFixed(1)} km over ${Math.round(diffDays)} day${Math.round(diffDays) === 1 ? '' : 's'}`
+        };
+      }
+
+      // If logged on the same day as the first entry, reuse previous pace if available
+      if (latest && latest.dailyKm) {
+        return {
+          kmPerDay: Number(latest.dailyKm),
+          sourceNote: 'Same-day check (using active pace)'
+        };
+      }
+
+      return {
+        kmPerDay: DEFAULT_FALLBACK_KM_DAY,
+        sourceNote: 'Baseline pace (updates next day)'
+      };
+    }
+
+    function loadSavedState() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      el('entryDate').value = `${yyyy}-${mm}-${dd}`;
+
+      const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY_STATE) || 'null');
+      if (savedState) {
+        if (savedState.rate) el('petrolRate').value = savedState.rate;
+        if (savedState.mileage) el('mileage').value = savedState.mileage;
+        if (savedState.lastTotalLitres !== undefined) {
+          const savedTotal = Number(savedState.lastTotalLitres);
+          el('prevFuelLitres').value = savedTotal.toFixed(2);
+          updateGaugeVisuals(savedTotal, Math.max(0, savedTotal - PUMP_CUSHION));
+          el('tankPercentSub').textContent = `Tank fill: ${((savedTotal / TANK_CAPACITY) * 100).toFixed(1)}%`;
+        } else {
+          updateGaugeVisuals(1.79, 0.59);
+        }
+        if (savedState.lastOdo !== undefined && savedState.lastOdo > 0) {
+          el('prevOdo').value = savedState.lastOdo;
+          el('currentOdo').placeholder = `Last: ${savedState.lastOdo} km`;
+        }
+        if (savedState.lastDailyKm) {
+          el('autoDailyKmDisplay').textContent = `${Number(savedState.lastDailyKm).toFixed(2)} km / day`;
+        }
+      } else {
+        updateGaugeVisuals(1.79, 0.59);
+      }
+
+      const rate = parseFloat(el('petrolRate').value) || 111.90;
+      const mileage = parseFloat(el('mileage').value) || 50;
+      el('costPerKmDisplay').textContent = `₹${(rate / mileage).toFixed(2)} / km`;
+    }
+
+    function renderHistory() {
+      const rows = getHistory();
+      const tbody = el('historyBody');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">No entries logged yet. Enter today's odometer &amp; rupees above!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((row, index) => `
+        <tr>
+          <td>${row.dateFormatted}</td>
+          <td>${Number(row.odo).toLocaleString('en-IN')} km</td>
+          <td><strong>${Number(row.dailyKm).toFixed(2)} km/d</strong></td>
+          <td>₹${row.rupees} (${row.addedLitres} L)</td>
+          <td>${row.totalLitres} L</td>
+          <td>${row.daysRemaining} days</td>
+          <td><strong>${row.expectedDate}</strong></td>
+          <td>${Number(row.targetOdo).toLocaleString('en-IN')} km</td>
+          <td><button type="button" class="del-row-btn" onclick="deleteRow(${index})">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteRow(index) {
+      const rows = getHistory();
+      rows.splice(index, 1);
+      saveHistory(rows);
+      renderHistory();
+    }
+
+    function clearHistory() {
+      if (confirm('Clear all saved petrol history rows?')) {
+        localStorage.removeItem(STORAGE_KEY_HISTORY);
+        localStorage.removeItem(STORAGE_KEY_STATE);
+        renderHistory();
+      }
+    }
+
+    function exportCSV() {
+      const rows = getHistory();
+      if (rows.length === 0) {
+        alert('No history entries to export yet.');
+        return;
+      }
+      const headers = [
+        'Date', 'Odometer_km', 'Auto_km_per_day', 'Rupees_Paid',
+        'Litres_Added', 'Total_Fuel_L', 'Days_Remaining',
+        'Refill_By_Date', 'Refill_Odo_km'
+      ];
+      const csvLines = [
+        headers.join(','),
+        ...rows.map(r => [
+          `"${r.dateFormatted}"`, r.odo, Number(r.dailyKm).toFixed(2), r.rupees,
+          r.addedLitres, r.totalLitres, r.daysRemaining,
+          `"${r.expectedDate}"`, r.targetOdo
+        ].join(','))
+      ];
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mahir_petrol_log_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    el('calcForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const dateStr = el('entryDate').value;
+      const currentOdo = parseFloat(el('currentOdo').value);
+      const rupeesPaid = parseFloat(el('rupeesPaid').value) || 0;
+      const rate = parseFloat(el('petrolRate').value) || 111.90;
+      const mileage = parseFloat(el('mileage').value) || 50;
+      const prevFuel = parseFloat(el('prevFuelLitres').value) || 0;
+      const prevOdo = parseFloat(el('prevOdo').value) || 0;
+
+      if (isNaN(currentOdo) || currentOdo < 0) {
+        alert('Please enter your current odometer reading.');
+        return;
+      }
+
+      if (prevOdo > 0 && currentOdo < prevOdo) {
+        alert(`Odometer (${currentOdo} km) cannot be less than your previous logged reading (${prevOdo} km).`);
+        return;
+      }
+
+      const history = getHistory();
+      const pace = calculateAutoDailyKm(dateStr, currentOdo, history);
+      const dailyKm = pace.kmPerDay;
+
+      let remainingFromPrev = prevFuel;
+      if (prevOdo > 0 && currentOdo >= prevOdo) {
+        const kmDriven = currentOdo - prevOdo;
+        const fuelBurned = kmDriven / mileage;
+        remainingFromPrev = Math.max(0, prevFuel - fuelBurned);
+      }
+
+      const addedLitres = rupeesPaid / rate;
+      const rawTotal = remainingFromPrev + addedLitres;
+      const overflowBanner = el('overflowAlert');
+
+      if (rawTotal > TANK_CAPACITY) {
+        const overflowL = (rawTotal - TANK_CAPACITY).toFixed(2);
+        overflowBanner.style.display = 'block';
+        overflowBanner.textContent = `Tank capacity alert: Total fuel (${rawTotal.toFixed(2)} L) exceeds your 6.0 L tank by ${overflowL} L. Capped at 6.00 L.`;
+      } else {
+        overflowBanner.style.display = 'none';
+      }
+
+      const totalLitres = Math.min(TANK_CAPACITY, rawTotal);
+      const usableLitres = Math.max(0, totalLitres - PUMP_CUSHION);
+      const safeRangeKm = usableLitres * mileage;
+      const targetOdo = Math.round(currentOdo + safeRangeKm);
+
+      const expectedDays = safeRangeKm / dailyKm;
+      const fullDays = Math.floor(expectedDays);
+      const expectedDateStr = formatDisplayDate(addDays(dateStr, expectedDays));
+
+      // Update UI
+      el('addedLitresBadge').textContent = `+${addedLitres.toFixed(2)} L added`;
+      updateGaugeVisuals(totalLitres, usableLitres);
+
+      el('autoDailyKmDisplay').textContent = `${dailyKm.toFixed(2)} km / day`;
+      el('autoDailyKmSub').textContent = pace.sourceNote;
+
+      el('howLongDisplay').textContent = `${fullDays} day${fullDays === 1 ? '' : 's'} (${expectedDays.toFixed(1)} d)`;
+      el('expectedDateSub').textContent = `Refill by: ${expectedDateStr}`;
+
+      el('targetOdoDisplay').textContent = `${targetOdo.toLocaleString('en-IN')} km`;
+      el('safeRangeSub').textContent = `Safe range: ${safeRangeKm.toFixed(1)} km`;
+
+      el('costPerKmDisplay').textContent = `₹${(rate / mileage).toFixed(2)} / km`;
+      el('tankPercentSub').textContent = `Tank fill: ${((totalLitres / TANK_CAPACITY) * 100).toFixed(1)}%`;
+
+      // Auto-save state for next time
+      el('prevFuelLitres').value = totalLitres.toFixed(2);
+      el('prevOdo').value = currentOdo;
+      el('currentOdo').placeholder = `Last: ${currentOdo} km`;
+
+      localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify({
+        rate,
+        mileage,
+        lastDailyKm: dailyKm,
+        lastTotalLitres: totalLitres,
+        lastOdo: currentOdo
+      }));
+
+      const entryDateFormatted = formatDisplayDate(parseLocalDate(dateStr));
+
+      history.unshift({
+        rawDate: dateStr,
+        dateFormatted: entryDateFormatted,
+        dailyKm: dailyKm.toFixed(2),
+        odo: currentOdo,
+        rupees: rupeesPaid,
+        addedLitres: addedLitres.toFixed(2),
+        totalLitres: totalLitres.toFixed(2),
+        daysRemaining: fullDays,
+        expectedDate: expectedDateStr,
+        targetOdo
+      });
+      saveHistory(history);
+      renderHistory();
+    });
+
+    buildLedBars();
+    loadSavedState();
+    renderHistory();
+  </script>
+</body>
+</html>
