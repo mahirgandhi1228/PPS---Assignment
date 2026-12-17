@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2026 Self Wrapped for story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050608;
+      --card: #0c0e14;
+      --border: #1e2330;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+
+    .header {
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    .header h1 {
+      font-family: "Syne", sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin: 14px 0 10px;
+    }
+
+    .step-badge:first-of-type { margin-top: 0; }
+
+    .question-group { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      background: #07080c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus {
+      border-color: #64748b;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Circle Color Swatches (10 Themes) */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 6px 2px;
+      align-items: center;
+    }
+
+    .color-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .color-circle:hover {
+      transform: scale(1.1);
+    }
+
+    .color-circle:active {
+      transform: scale(0.95);
+    }
+
+    .color-circle.active {
+      border-color: #ffffff;
+      transform: scale(1.14);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 0 16px currentColor;
+    }
+
+    .active-theme-label {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Camera & Photo Controls */
+    .photo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #151924;
+      color: white;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #050507;
+      border: none;
+      font-size: 1rem;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    #cameraBox {
+      display: none;
+      margin-top: 10px;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #videoPreview {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      display: block;
+      transform: scaleX(-1);
+    }
+
+    .snap-bar {
+      padding: 10px;
+      background: #0c0e14;
+      display: flex;
+      gap: 8px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .slider-val {
+      min-width: 46px;
+      text-align: right;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: #ffffff;
+    }
+
+    /* Preview Panel */
+    .preview-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: sticky;
+      top: 16px;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      aspect-ratio: 9 / 16;
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #030305;
+    }
+
+    .preview-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .insta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      color: white;
+      background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+      text-decoration: none;
+    }
+
+    .page-footer {
+      max-width: 1040px;
+      margin: 20px auto 0;
+      padding: 12px 4px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- LEFT: QUESTIONNAIRE -->
+    <div class="panel">
+      <div class="header">
+        <h1>2026 Story Wrapped</h1>
+     
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="step-badge">Step 1 - Pick Your favourite Color </div>
+      <div class="question-group">
+        <div class="swatch-row" id="swatchContainer">
+          <button type="button" class="color-circle active" style="background:#ff4d4d; color:#ff4d4d;" title="Crimson Noir" onclick="setTheme('red', 'Crimson Noir', this)"></button>
+          <button type="button" class="color-circle" style="background:#10b981; color:#10b981;" title="Emerald Noir" onclick="setTheme('green', 'Emerald Noir', this)"></button>
+          <button type="button" class="color-circle" style="background:#3b82f6; color:#3b82f6;" title="Electric Noir" onclick="setTheme('blue', 'Electric Noir', this)"></button>
+          <button type="button" class="color-circle" style="background:#f59e0b; color:#f59e0b;" title="Solar Amber" onclick="setTheme('amber', 'Solar Amber', this)"></button>
+          <button type="button" class="color-circle" style="background:#a855f7; color:#a855f7;" title="Cyber Violet" onclick="setTheme('violet', 'Cyber Violet', this)"></button>
+          <button type="button" class="color-circle" style="background:#ec4899; color:#ec4899;" title="Hot Magenta" onclick="setTheme('magenta', 'Hot Magenta', this)"></button>
+          <button type="button" class="color-circle" style="background:#14b8a6; color:#14b8a6;" title="Teal Pulse" onclick="setTheme('teal', 'Teal Pulse', this)"></button>
+          <button type="button" class="color-circle" style="background:#fb7185; color:#fb7185;" title="Rose Quartz" onclick="setTheme('rose', 'Rose Quartz', this)"></button>
+          <button type="button" class="color-circle" style="background:#84cc16; color:#84cc16;" title="Acid Lime" onclick="setTheme('lime', 'Acid Lime', this)"></button>
+          <button type="button" class="color-circle" style="background:#22d3ee; color:#22d3ee;" title="Ice Cyan" onclick="setTheme('cyan', 'Ice Cyan', this)"></button>
+        </div>
+        <div class="active-theme-label" id="activeThemeName">Selected: Crimson Noir</div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-badge">Step 2 - Full-Page Photo</div>
+      <div class="question-group">
+        <label>Your photo fills the entire story with a dark shade overlay:</label>
+        <div class="photo-actions">
+          <button type="button" class="btn" onclick="startCamera()">📸 Take Selfie</button>
+          <label class="btn" style="margin:0; cursor:pointer; position:relative; overflow:hidden;">
+  🖼️ Upload Photo
+  <input type="file" id="photoUpload" accept="image/*" onchange="handleUpload(event)" style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;">
+</label>
+        </div>
+
+        <div id="cameraBox">
+          <video id="videoPreview" autoplay playsinline></video>
+          <div class="snap-bar">
+            <button type="button" class="btn btn-primary" style="margin:0; padding:10px;" onclick="captureSelfie()">Capture Photo</button>
+            <button type="button" class="btn" style="width:auto;" onclick="stopCamera()">Cancel</button>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <span>Dark Shade Intensity:</span>
+          <input type="range" id="shadeOpacity" min="0.25" max="0.88" step="0.02" value="0.62" oninput="syncLabelsAndDraw()">
+          <span class="slider-val" id="shadeVal">62%</span>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-badge">Step 3 - Your Info</div>
+      <div class="grid-2">
+        <div class="question-group">
+          <label>Your Name </label>
+          <input type="text" id="userName" oninput="drawPoster()">
+        </div>
+        <div class="question-group">
+		
+<label><a href="https://www.instagram.com/mahirgandhi28/?utm_source=ig_web_button_share_sheet" target="_blank" rel="noopener noreferrer" style="color: #ffffff; text-decoration: none;">Insta Id</a></label>          <input type="text" id="instaId" oninput="drawPoster()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="question-group">
+          <label>📆 Date of Birth 📆</label>
+          <input type="date" id="userDob" oninput="drawPoster()">
+        </div>
+        <div class="question-group">
+          <label>Your 2026 Motto  Quote</label>
+          <input type="text" id="userMotto" oninput="drawPoster()">
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="step-badge">Step 4 - Set your vibe</div>
+      <div class="question-group">
+        <label>🎵 Fav Song</label>
+        <input type="text" id="topSong" oninput="drawPoster()">
+      </div>
+      <div class="grid-2">
+        <div class="question-group">
+          <label>🎬 Movie</label>
+          <input type="text" id="topMovie" oninput="drawPoster()">
+        </div>
+        <div class="question-group">
+          <label>⚡ Hobby</label>
+          <input type="text" id="topHobby" oninput="drawPoster()">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="question-group">
+          <label>🍜 Comfort food</label>
+          <input type="text" id="topFood" oninput="drawPoster()">
+        </div>
+        <div class="question-group">
+          <label>🌟 Ideal person</label>
+          <input type="text" id="idealPerson" oninput="drawPoster()">
+        </div>
+      </div>
+
+      <!-- STEP 5: TEXT SIZE & ANGLE CONTROLS -->
+      <div class="step-badge">Step 5 - Text Size & Angle</div>
+      <div class="question-group">
+        <div class="slider-row">
+          <span>Text Size Scale:</span>
+          <input type="range" id="textScale" min="0.75" max="1.45" step="0.05" value="1" oninput="syncLabelsAndDraw()">
+          <span class="slider-val" id="textScaleVal">1.00×</span>
+        </div>
+        <div class="slider-row">
+          <span>Angle Offset:</span>
+          <input type="range" id="angleOffset" min="-12" max="12" step="0.5" value="0" oninput="syncLabelsAndDraw()">
+          <span class="slider-val" id="angleOffsetVal">0°</span>
+        </div>
+        <div class="photo-actions" style="margin-top: 12px; margin-bottom: 0;">
+          <button type="button" class="btn btn-sm" onclick="shuffleAngles()">🎲 Shuffle Angles</button>
+          <button type="button" class="btn btn-sm" onclick="resetTextStyle()">↺ Reset Size & Angle</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: LIVE PREVIEW -->
+    <div class="panel preview-wrapper">
+      <canvas id="storyCanvas" width="1080" height="1920"></canvas>
+      <button type="button" class="btn btn-primary" onclick="downloadStory()">⬇️ Download it for yourInsta Story (PNG)</button>
+      <div class="preview-note">!!HOPE IT HELPS YOU TO INCREASE YOUR VIEWS!! 💗</div>
+    </div>
+  </div>
+
+
+
+  <script>
+    const canvas = document.getElementById('storyCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let currentTheme = 'red';
+    let userImage = null;
+    let mediaStream = null;
+
+    let calloutBaseAngles = [3, -3, -2, 2.5, -1.5];
+
+    const INSTA_SVG_PATH = "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z";
+    const instaIconPath2D = new Path2D(INSTA_SVG_PATH);
+
+    const RASHI_TABLE = [
+      { index: 0,  vedic: 'MESHA',      western: 'Aries',       emoji: '♈' },
+      { index: 1,  vedic: 'VRISHABHA',  western: 'Taurus',      emoji: '♉' },
+      { index: 2,  vedic: 'MITHUNA',    western: 'Gemini',      emoji: '♊' },
+      { index: 3,  vedic: 'KARKA',      western: 'Cancer',      emoji: '♋' },
+      { index: 4,  vedic: 'SIMHA',      western: 'Leo',         emoji: '♌' },
+      { index: 5,  vedic: 'KANYA',      western: 'Virgo',       emoji: '♍' },
+      { index: 6,  vedic: 'TULA',       western: 'Libra',       emoji: '♎' },
+      { index: 7,  vedic: 'VRISHCHIKA', western: 'Scorpio',     emoji: '♏' },
+      { index: 8,  vedic: 'DHANU',      western: 'Sagittarius', emoji: '♐' },
+      { index: 9,  vedic: 'MAKARA',     western: 'Capricorn',   emoji: '♑' },
+      { index: 10, vedic: 'KUMBHA',     western: 'Aquarius',    emoji: '♒' },
+      { index: 11, vedic: 'MEENA',      western: 'Pisces',      emoji: '♓' }
+    ];
+
+    const themes = {
+      red: {
+        top: '#240303',
+        mid: '#090203',
+        bot: '#020203',
+        accent: '#ff4d4d',
+        glow: 'rgba(255, 77, 77, 0.42)'
+      },
+      green: {
+        top: '#02241b',
+        mid: '#030b09',
+        bot: '#020303',
+        accent: '#10b981',
+        glow: 'rgba(16, 185, 129, 0.40)'
+      },
+      blue: {
+        top: '#071336',
+        mid: '#030614',
+        bot: '#020204',
+        accent: '#3b82f6',
+        glow: 'rgba(59, 130, 246, 0.44)'
+      },
+      amber: {
+        top: '#261502',
+        mid: '#0c0702',
+        bot: '#030202',
+        accent: '#f59e0b',
+        glow: 'rgba(245, 158, 11, 0.40)'
+      },
+      violet: {
+        top: '#1c0633',
+        mid: '#080312',
+        bot: '#020204',
+        accent: '#a855f7',
+        glow: 'rgba(168, 85, 247, 0.42)'
+      },
+      magenta: {
+        top: '#290518',
+        mid: '#0d0208',
+        bot: '#030203',
+        accent: '#ec4899',
+        glow: 'rgba(236, 72, 153, 0.42)'
+      },
+      teal: {
+        top: '#032220',
+        mid: '#020a0a',
+        bot: '#020303',
+        accent: '#14b8a6',
+        glow: 'rgba(20, 184, 166, 0.40)'
+      },
+      rose: {
+        top: '#29060d',
+        mid: '#0d0305',
+        bot: '#030202',
+        accent: '#fb7185',
+        glow: 'rgba(251, 113, 133, 0.40)'
+      },
+      lime: {
+        top: '#172403',
+        mid: '#070b02',
+        bot: '#020302',
+        accent: '#84cc16',
+        glow: 'rgba(132, 204, 22, 0.38)'
+      },
+      cyan: {
+        top: '#03202b',
+        mid: '#02090d',
+        bot: '#020304',
+        accent: '#22d3ee',
+        glow: 'rgba(34, 211, 238, 0.42)'
+      }
+    };
+
+    function mod360(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function degToRad(deg) {
+      return deg * (Math.PI / 180);
+    }
+
+    function calculateVedicRashi(dobStr) {
+      if (!dobStr) {
+        return { emoji: '♌', vedic: 'SIMHA', western: 'Leo' };
+      }
+
+      const parts = dobStr.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) {
+        return { emoji: '♌', vedic: 'SIMHA', western: 'Leo' };
+      }
+
+      const year = parts[0];
+      const month = parts[1];
+      const day = parts[2];
+
+      const utcDateObj = new Date(Date.UTC(year, month - 1, day, 12, 0, 0) - 5.5 * 3600 * 1000);
+      let Y = utcDateObj.getUTCFullYear();
+      let M = utcDateObj.getUTCMonth() + 1;
+      const utcHour = utcDateObj.getUTCHours();
+      const utcMinute = utcDateObj.getUTCMinutes();
+      const utcSecond = utcDateObj.getUTCSeconds();
+      const D = utcDateObj.getUTCDate() + (utcHour / 24) + (utcMinute / 1440) + (utcSecond / 86400);
+
+      if (M <= 2) {
+        Y = Y - 1;
+        M = M + 12;
+      }
+
+      const A = Math.floor(Y / 100);
+      const B = 2 - A + Math.floor(A / 4);
+
+      const JD = Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + D + B - 1524.5;
+      const T = (JD - 2451545.0) / 36525;
+
+      const Lp = mod360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
+      const D_arg = mod360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T);
+      const M_arg = mod360(357.5291092 + 35999.0502909 * T - 0.0001536 * T * T);
+      const Mp_arg = mod360(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T);
+      const F_arg = mod360(93.2720950 + 483202.0175233 * T - 0.0036539 * T * T);
+
+      const rD = degToRad(D_arg);
+      const rM = degToRad(M_arg);
+      const rMp = degToRad(Mp_arg);
+      const rF = degToRad(F_arg);
+
+      const sigmaL =
+        6.288774 * Math.sin(rMp) +
+        1.274027 * Math.sin(2 * rD - rMp) +
+        0.658314 * Math.sin(2 * rD) +
+        0.213618 * Math.sin(2 * rMp) -
+        0.185116 * Math.sin(rM) -
+        0.114332 * Math.sin(2 * rF);
+
+      const lambdaTrop = mod360(Lp + sigmaL);
+      const ayanamsa = 23.853056 + 1.396971 * T;
+      const lambdaSid = mod360(lambdaTrop - ayanamsa + 360);
+
+      const rashiIndex = Math.floor(lambdaSid / 30) % 12;
+      return RASHI_TABLE[rashiIndex];
+    }
+
+    function syncLabelsAndDraw() {
+      const shadePct = Math.round((parseFloat(document.getElementById('shadeOpacity').value) || 0.62) * 100);
+      const scale = parseFloat(document.getElementById('textScale').value) || 1;
+      const offset = parseFloat(document.getElementById('angleOffset').value) || 0;
+
+      document.getElementById('shadeVal').textContent = shadePct + '%';
+      document.getElementById('textScaleVal').textContent = scale.toFixed(2) + '×';
+      document.getElementById('angleOffsetVal').textContent = (offset > 0 ? '+' : '') + offset + '°';
+
+      drawPoster();
+    }
+
+    function shuffleAngles() {
+      calloutBaseAngles = calloutBaseAngles.map(() => {
+        const val = (Math.random() * 14 - 7);
+        return Math.round(val * 2) / 2;
+      });
+      drawPoster();
+    }
+
+    function resetTextStyle() {
+      calloutBaseAngles = [3, -3, -2, 2.5, -1.5];
+      document.getElementById('textScale').value = '1';
+      document.getElementById('angleOffset').value = '0';
+      syncLabelsAndDraw();
+    }
+
+    function setTheme(themeKey, labelText, btn) {
+      currentTheme = themeKey;
+      document.querySelectorAll('.color-circle').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('activeThemeName').textContent = 'Selected: ' + labelText;
+      drawPoster();
+    }
+
+    async function startCamera() {
+      const box = document.getElementById('cameraBox');
+      const video = document.getElementById('videoPreview');
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        video.srcObject = mediaStream;
+        box.style.display = 'block';
+      } catch (err) {
+        alert('Camera access unavailable. Please use "Upload Photo" instead!');
+      }
+    }
+
+    function stopCamera() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+      document.getElementById('cameraBox').style.display = 'none';
+    }
+
+    function captureSelfie() {
+      const video = document.getElementById('videoPreview');
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = video.videoWidth || 720;
+      tempCanvas.height = video.videoHeight || 960;
+      const tCtx = tempCanvas.getContext('2d');
+      tCtx.translate(tempCanvas.width, 0);
+      tCtx.scale(-1, 1);
+      tCtx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+
+      const img = new Image();
+      img.onload = () => {
+        userImage = img;
+        stopCamera();
+        drawPoster();
+      };
+      img.src = tempCanvas.toDataURL('image/png');
+    }
+
+    function handleUpload(e) {
+  const input = e.target;
+  const file = input.files && input.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(event) {
+    const img = new Image();
+    img.onload = function() {
+      userImage = img;
+      drawPoster();
+      input.value = '';
+    };
+    img.onerror = function() {
+      alert('Could not load that image format. Try a JPG or PNG photo.');
+      input.value = '';
+    };
+    img.src = event.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+    function drawCoverImage(img, x, y, w, h) {
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let drawW, drawH, offsetX, offsetY;
+      if (imgRatio > boxRatio) {
+        drawH = h;
+        drawW = h * imgRatio;
+        offsetX = x - (drawW - w) / 2;
+        offsetY = y;
+      } else {
+        drawW = w;
+        drawH = w / imgRatio;
+        offsetX = x;
+        offsetY = y - (drawH - h) / 2;
+      }
+      ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+    }
+
+    function drawFloatingCallout(x, y, label, value, align, angleDeg, accentColor, valSize, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angleDeg * Math.PI / 180);
+      ctx.textAlign = align;
+
+      ctx.shadowColor = 'rgba(0,0,0,0.96)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 6;
+
+      const labelSize = Math.round(36 * scale);
+      const scaledValSize = Math.round(valSize * scale);
+      const lineGap = Math.round(10 * scale);
+      const valueY = Math.round(70 * scale);
+
+      ctx.fillStyle = accentColor;
+      ctx.font = `900 ${labelSize}px "Inter", -apple-system, sans-serif`;
+      ctx.fillText(label.toUpperCase(), 0, 0);
+
+      const labelW = ctx.measureText(label.toUpperCase()).width;
+      const barH = Math.max(2, Math.round(4 * scale));
+      ctx.fillStyle = accentColor;
+      if (align === 'left') ctx.fillRect(0, lineGap, Math.min(labelW, 180 * scale), barH);
+      else if (align === 'right') ctx.fillRect(-Math.min(labelW, 180 * scale), lineGap, Math.min(labelW, 180 * scale), barH);
+      else ctx.fillRect(-65 * scale, lineGap, 130 * scale, barH);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${scaledValSize}px "Inter", -apple-system, sans-serif`;
+      const words = (value || '—').trim();
+      const maxChars = Math.max(11, Math.round(20 / Math.sqrt(scale)));
+      const display = words.length > maxChars ? words.slice(0, maxChars - 1) + '…' : words;
+      ctx.fillText(display, 0, valueY);
+
+      ctx.restore();
+    }
+
+    function drawDecorativeMaterial(W, H, accent) {
+      ctx.save();
+      const sparks = [
+        { x: 920, y: 240, r: 10, a: 0.45 },
+        { x: 105, y: 990, r: 8,  a: 0.35 },
+        { x: 955, y: 1170, r: 12, a: 0.40 },
+        { x: 130, y: 1360, r: 9, a: 0.35 },
+        { x: 920, y: 1550, r: 11, a: 0.42 },
+        { x: 120, y: 1750, r: 8, a: 0.30 }
+      ];
+
+      sparks.forEach(s => {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.globalAlpha = s.a;
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(0, -s.r * 1.6);
+        ctx.quadraticCurveTo(0, 0, s.r * 1.6, 0);
+        ctx.quadraticCurveTo(0, 0, 0, s.r * 1.6);
+        ctx.quadraticCurveTo(0, 0, -s.r * 1.6, 0);
+        ctx.quadraticCurveTo(0, 0, 0, -s.r * 1.6);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      const m = 44;
+      const len = 24;
+      ctx.beginPath();
+      ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m);
+      ctx.moveTo(W - m - len, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - len);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCanvasFooter(W, H, scale) {
+      ctx.save();
+      const textSize = Math.round(24 * scale);
+      const badgeSize = Math.round(38 * scale);
+      const radius = Math.round(9 * scale);
+      const gap = Math.round(12 * scale);
+      const rightEdge = W - 44;
+      const bottomCenterY = H - 44;
+
+      ctx.font = `700 ${textSize}px "Inter", sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.fillText('mahirgandhi28', rightEdge, bottomCenterY);
+
+      const textWidth = ctx.measureText('mahirgandhi28').width;
+      const badgeX = rightEdge - textWidth - gap - badgeSize;
+      const badgeY = bottomCenterY - badgeSize / 2;
+
+      const igGrad = ctx.createRadialGradient(
+        badgeX + badgeSize * 0.3,
+        badgeY + badgeSize * 1.07,
+        badgeSize * 0.05,
+        badgeX + badgeSize * 0.5,
+        badgeY + badgeSize * 0.5,
+        badgeSize * 1.15
+      );
+      igGrad.addColorStop(0.00, '#fdf497');
+      igGrad.addColorStop(0.05, '#fdf497');
+      igGrad.addColorStop(0.45, '#fd5949');
+      igGrad.addColorStop(0.60, '#d6249f');
+      igGrad.addColorStop(0.90, '#285AEB');
+
+      ctx.beginPath();
+      ctx.moveTo(badgeX + radius, badgeY);
+      ctx.lineTo(badgeX + badgeSize - radius, badgeY);
+      ctx.quadraticCurveTo(badgeX + badgeSize, badgeY, badgeX + badgeSize, badgeY + radius);
+      ctx.lineTo(badgeX + badgeSize, badgeY + badgeSize - radius);
+      ctx.quadraticCurveTo(badgeX + badgeSize, badgeY + badgeSize, badgeX + badgeSize - radius, badgeY + badgeSize);
+      ctx.lineTo(badgeX + radius, badgeY + badgeSize);
+      ctx.quadraticCurveTo(badgeX, badgeY + badgeSize, badgeX, badgeY + badgeSize - radius);
+      ctx.lineTo(badgeX, badgeY + radius);
+      ctx.quadraticCurveTo(badgeX, badgeY, badgeX + radius, badgeY);
+      ctx.closePath();
+      ctx.fillStyle = igGrad;
+      ctx.fill();
+
+      const iconPad = badgeSize * 0.18;
+      const iconScale = (badgeSize - iconPad * 2) / 24;
+      ctx.translate(badgeX + iconPad, badgeY + iconPad);
+      ctx.scale(iconScale, iconScale);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill(instaIconPath2D);
+
+      ctx.restore();
+    }
+
+    function drawPoster() {
+      const W = canvas.width;   // 1080
+      const H = canvas.height;  // 1920
+      const t = themes[currentTheme];
+      const shade = parseFloat(document.getElementById('shadeOpacity').value) || 0.62;
+      const scale = parseFloat(document.getElementById('textScale').value) || 1;
+      const angleOffset = parseFloat(document.getElementById('angleOffset').value) || 0;
+
+      // 1. Ultra-Dark Base Gradient
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, t.top);
+      grad.addColorStop(0.5, t.mid);
+      grad.addColorStop(1, t.bot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Full-Bleed User Photo
+      if (userImage) {
+        ctx.save();
+        drawCoverImage(userImage, 0, 0, W, H);
+        ctx.restore();
+      }
+
+      // 3. Dark Shade Transparency Overlay
+      const shadeGrad = ctx.createLinearGradient(0, 0, 0, H);
+      shadeGrad.addColorStop(0, `rgba(2, 2, 4, ${Math.min(shade + 0.24, 0.94)})`);
+      shadeGrad.addColorStop(0.35, `rgba(2, 2, 4, ${Math.max(shade - 0.14, 0.25)})`);
+      shadeGrad.addColorStop(0.72, `rgba(2, 2, 4, ${shade})`);
+      shadeGrad.addColorStop(1, `rgba(2, 2, 4, ${Math.min(shade + 0.32, 0.96)})`);
+      ctx.fillStyle = shadeGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Ambient Glows
+      const glowTop = ctx.createRadialGradient(200, 320, 20, 200, 320, 600);
+      glowTop.addColorStop(0, t.glow);
+      glowTop.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glowTop;
+      ctx.fillRect(0, 0, W, H);
+
+      const glowBot = ctx.createRadialGradient(W - 160, 1460, 20, W - 160, 1460, 620);
+      glowBot.addColorStop(0, t.glow);
+      glowBot.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glowBot;
+      ctx.fillRect(0, 0, W, H);
+
+      drawDecorativeMaterial(W, H, t.accent);
+
+      // 4. UPPER CORNERS: BIG "2026" ON LEFT & VEDIC RASHI WITH EMOJI ON UPPER RIGHT
+      const rashi = calculateVedicRashi(document.getElementById('userDob').value);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.95)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 6;
+
+      ctx.fillStyle = t.accent;
+      ctx.font = `900 ${Math.round(72 * scale)}px "Syne", sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText('2026', 68, 128);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.round(38 * scale)}px "Inter", sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.fillText(`${rashi.emoji} ${rashi.vedic}`, W - 68, 122);
+      ctx.restore();
+
+      // 5. MAIN NAME IN "SYNE" FONT
+      const rawName = (document.getElementById('userName').value || 'YOUR NAME').trim().toUpperCase();
+      const nameParts = rawName.split(/\s+/);
+      const firstLine = nameParts[0] || 'YOUR';
+      const restLine = nameParts.slice(1).join(' ');
+
+      ctx.save();
+      ctx.textAlign = 'left';
+
+      const baseMain = firstLine.length > 9 ? 108 : 138;
+      const mainSize = Math.round(baseMain * scale);
+      ctx.font = `800 ${mainSize}px "Syne", sans-serif`;
+      ctx.fillStyle = t.accent;
+      ctx.shadowColor = t.glow;
+      ctx.shadowBlur = 38;
+      ctx.shadowOffsetY = 8;
+      ctx.fillText(firstLine, 68, 268);
+
+      let nextY = 342;
+      if (restLine) {
+        const baseSub = restLine.length > 10 ? 72 : 86;
+        const subSize = Math.round(baseSub * scale);
+        ctx.font = `800 ${subSize}px "Syne", sans-serif`;
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0,0,0,0.95)';
+        ctx.shadowBlur = 30;
+        ctx.fillText(restLine, 70, 348);
+        nextY = 414;
+      }
+
+      let rawInsta = (document.getElementById('instaId').value || '@yourhandle').trim();
+      if (rawInsta && !rawInsta.startsWith('@')) rawInsta = '@' + rawInsta;
+      ctx.shadowColor = 'rgba(0,0,0,0.95)';
+      ctx.shadowBlur = 20;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 ${Math.round(44 * scale)}px "Inter", sans-serif`;
+      ctx.fillText(rawInsta, 72, nextY);
+
+      const motto = (document.getElementById('userMotto').value || '').trim();
+      if (motto) {
+        ctx.fillStyle = t.accent;
+        ctx.font = `700 ${Math.round(34 * scale)}px "Inter", sans-serif`;
+        const mottoClip = motto.length > 36 ? motto.slice(0, 35) + '…' : motto;
+        ctx.fillText(`“${mottoClip}”`, 72, nextY + Math.round(48 * scale));
+      }
+      ctx.restore();
+
+     
+      const song = document.getElementById('topSong').value || '—';
+      const movie = document.getElementById('topMovie').value || '—';
+      const hobby = document.getElementById('topHobby').value || '—';
+      const food = document.getElementById('topFood').value || '—';
+      const ideal = document.getElementById('idealPerson').value || '—';
+
+      drawFloatingCallout(W - 68, 990,  '🎵  YOUR MUSIC TASTE',     song,  'right', calloutBaseAngles[0] + angleOffset, t.accent, 68, scale);
+      drawFloatingCallout(72,     1165, '🎬  MOST LIKELY WATCHED', movie, 'left',  calloutBaseAngles[1] + angleOffset, t.accent, 72, scale);
+      drawFloatingCallout(W - 68, 1340, '⚡  COOL VIBE',     hobby, 'right', calloutBaseAngles[2] + angleOffset, t.accent, 68, scale);
+      drawFloatingCallout(74,     1515, '🍜  FAV fOOD COMBINATION',  food,  'left',  calloutBaseAngles[3] + angleOffset, t.accent, 68, scale);
+      drawFloatingCallout(W - 68, 1690, '🌟  IDEAL PERSON',  ideal, 'right', calloutBaseAngles[4] + angleOffset, t.accent, 68, scale);
+
+  
+      drawCanvasFooter(W, H, scale);
+    }
+
+    function downloadStory() {
+      const link = document.createElement('a');
+      const nameSlug = (document.getElementById('userName').value || 'my-2026').trim().toLowerCase().replace(/\s+/g, '-');
+      link.download = `${nameSlug}-2026-wrapped-story.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    window.addEventListener('load', () => {
+      syncLabelsAndDraw();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(drawPoster);
+      }
+    });
+  </script>
+</body>
+</html>
