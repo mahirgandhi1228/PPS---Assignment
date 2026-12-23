@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Healthy food count</title>
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --border: #dfe3ea;
+      --text: #161922;
+      --muted: #5a6375;
+      --accent: #1e3a8a;
+      --accent-soft: #eff6ff;
+      --accent-bd: #bfdbfe;
+      --black: #111827;
+
+      /* Traffic colors: Light Blue, Yellow/Orange, Purple */
+      --tl-blue-bg: #e0f2fe;
+      --tl-blue-bd: #7dd3fc;
+      --tl-blue-fg: #0369a1;
+
+      --tl-amber-bg: #fef3c7;
+      --tl-amber-bd: #fcd34d;
+      --tl-amber-fg: #92400e;
+
+      --tl-purple-bg: #f3e8ff;
+      --tl-purple-bd: #d8b4fe;
+      --tl-purple-fg: #6b21a8;
+    }
+
+    body.theme-veg {
+      --bg: #f0fdf4;
+      --border: #bbf7d0;
+      --accent: #059669;
+      --accent-soft: #dcfce7;
+      --accent-bd: #86efac;
+    }
+
+    body.theme-nonveg {
+      --bg: #fef2f2;
+      --border: #fecaca;
+      --accent: #dc2626;
+      --accent-soft: #fee2e2;
+      --accent-bd: #fca5a5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background 0.2s ease;
+    }
+    .topbar {
+      background: #fff;
+      border-bottom: 2px solid var(--accent);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .logo { font-size: 1.15rem; font-weight: 900; }
+    .logo span { color: var(--accent); }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--black);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .wrap { max-width: 1180px; margin: 16px auto; padding: 0 12px 28px; }
+
+    .controls-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .diet-toggle {
+      display: inline-flex;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .diet-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .diet-btn.active[data-diet="all"] { background: #1e3a8a; color: #fff; }
+    .diet-btn.active[data-diet="veg"] { background: #059669; color: #fff; }
+    .diet-btn.active[data-diet="nonveg"] { background: #dc2626; color: #fff; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--black);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 16px; align-items: start; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .panel-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--accent-soft);
+    }
+    .panel-head h2 { font-size: 1rem; color: var(--accent); }
+    .panel-body { padding: 14px; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    .toolbar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toolbar input, .toolbar select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+    .toolbar input { flex: 1 1 200px; }
+
+    .table-wrap { overflow-x: auto; max-height: 70vh; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 620px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #eef1f4; text-align: left; }
+    th { background: var(--accent-soft); font-size: 0.74rem; color: var(--accent); text-transform: uppercase; position: sticky; top: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .tl-blue, .row-safe { background: var(--tl-blue-bg); color: var(--tl-blue-fg); border-color: var(--tl-blue-bd); }
+    .tl-amber, .row-orange { background: var(--tl-amber-bg); color: var(--tl-amber-fg); border-color: var(--tl-amber-bd); }
+    .tl-purple, .row-risk { background: var(--tl-purple-bg); color: var(--tl-purple-fg); border-color: var(--tl-purple-bd); }
+
+    .badge { display: inline-block; font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-left: 4px; border: 1px solid transparent; }
+    .b-blue { background: var(--tl-blue-bg); color: var(--tl-blue-fg); border-color: var(--tl-blue-bd); }
+    .b-amber { background: var(--tl-amber-bg); color: var(--tl-amber-fg); border-color: var(--tl-amber-bd); }
+    .b-purple { background: var(--tl-purple-bg); color: var(--tl-purple-fg); border-color: var(--tl-purple-bd); }
+    .b-veg { background: #dcfce7; color: #065f46; border-color: #86efac; }
+    .b-nonveg { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 9px; text-align: center; }
+    .stat strong { display: block; font-size: 1.05rem; }
+
+    .radar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .radar div { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; }
+
+    .micro { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.84rem; margin-bottom: 10px; }
+    .burn-box {
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+      border: 1px solid var(--tl-blue-bd);
+    }
+    .plate-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #eef1f4; font-size: 0.86rem; }
+    .plate-row input { width: 58px; padding: 4px; border: 1px solid var(--border); border-radius: 6px; text-align: right; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+    .field label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.84rem;
+      background: #fff;
+    }
+
+    .bmi-result, .target-strip, .eq-box, .compare-grid, .compare-verdict, .hydration-out { margin-top: 10px; }
+    .bmi-result {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .target-strip, .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .target-box { border-radius: 10px; padding: 10px; border: 1px solid var(--border); text-align: center; }
+    .target-box strong { display: block; font-size: 1.15rem; }
+    .eq-box, .hydration-out { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.83rem; }
+    .compare-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.82rem; }
+    .compare-card h3 { font-size: 0.9rem; margin-bottom: 4px; }
+    .compare-verdict { padding: 8px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--border); }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .preset-btn {
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .pair-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pair-chip {
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--tl-blue-bg);
+      color: var(--tl-blue-fg);
+      border: 1px solid var(--tl-blue-bd);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--black);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: none;
+      z-index: 50;
+    }
+    @media (max-width: 900px) { .grid, .compare-grid { grid-template-columns: 1fr; } }
+	
+	.site-footer {
+      max-width: 1180px;
+      margin: 0 auto 28px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+    }
+    .footer-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .footer-links a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .footer-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo">Healthy<span>food count</span> <span class="muted">by MAHIR</span></div>
+      <button class="btn btn-accent" id="copyBtn">Copy your food count to share with prople</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="controls-row">
+      <div class="diet-toggle" id="dietToggle">
+        <button class="diet-btn active" data-diet="all">All</button>
+        <button class="diet-btn" data-diet="veg">Veg</button>
+        <button class="diet-btn" data-diet="nonveg">Non-Veg</button>
+      </div>
+
+      <div class="filters" id="filterBar">
+        <button class="pill active" data-filter="all">All Foods</button>
+        <button class="pill" data-filter="energy">When you have low energy</button>
+        <button class="pill" data-filter="restaurant">Yummy food</button>
+        <button class="pill" data-filter="bpsugar">Food special for BP / Sugar patients</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2 id="listTitle">Foods</h2>
+            <span class="muted" id="countLabel">0</span>
+          </div>
+          <div class="toolbar">
+            <input type="text" id="searchInput" placeholder="Search veg / non-veg / egg foods..." />
+            <select id="trafficSelect">
+              <option value="all">All </option>
+              <option value="green">Blue (Good)</option>
+              <option value="orange">Yellow/Orange (Moderate)</option>
+              <option value="red">Purple (Limit)</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Food</th>
+                  <th class="num">kcal</th>
+                  <th class="num">P / C / F</th>
+                  <th class="num">Fiber</th>
+                  <th class="num">Sugar</th>
+                  <th class="num">Na</th>
+                  <th class="num">Add</th>
+                </tr>
+              </thead>
+              <tbody id="foodTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Add Custom Food</h2>
+            <span class="muted">Saved locally</span>
+          </div>
+          <div class="panel-body">
+            <form class="form-grid" id="customFoodForm">
+              <div class="field"><label>Name</label><input type="text" id="cfName" placeholder="e.g. Egg White Bhurji" required /></div>
+              <div class="field"><label>Diet</label><select id="cfDiet"><option value="veg">Veg</option><option value="nonveg">Non-Veg / Egg</option></select></div>
+              <div class="field"><label>Traffic</label><select id="cfTraffic"><option value="green">Blue</option><option value="orange">Yellow/Orange</option><option value="red">Purple</option></select></div>
+              <div class="field"><label>Prep</label><select id="cfPrep"><option value="Homemade">Homemade</option><option value="Restaurant">Restaurant</option><option value="Street">Street</option><option value="Standard">Standard</option></select></div>
+              <div class="field"><label>kcal</label><input type="number" id="cfKcal" value="120" min="0" required /></div>
+              <div class="field"><label>Protein (g)</label><input type="number" id="cfP" value="4" step="0.1" min="0" /></div>
+              <div class="field"><label>Carbs (g)</label><input type="number" id="cfC" value="20" step="0.1" min="0" /></div>
+              <div class="field"><label>Fat (g)</label><input type="number" id="cfF" value="2" step="0.1" min="0" /></div>
+              <div class="field"><label>Fiber (g)</label><input type="number" id="cfFib" value="3" step="0.1" min="0" /></div>
+              <div class="field"><label>Sugar (g)</label><input type="number" id="cfSug" value="1" step="0.1" min="0" /></div>
+              <div class="field"><label>Sodium (mg)</label><input type="number" id="cfNa" value="80" step="1" min="0" /></div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button type="submit" class="btn btn-accent" style="width:100%;">+ Add to List</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Plate Nutrition Check✔️</h2>
+            <strong id="scoreText">--/100</strong>
+          </div>
+          <div class="panel-body">
+            <div class="stats">
+              <div class="stat"><span class="muted">kcal</span><strong id="sumKcal">0</strong></div>
+              <div class="stat"><span class="muted">Protein</span><strong id="sumP">0.0g</strong></div>
+              <div class="stat"><span class="muted">Fiber</span><strong id="sumFib">0.0g</strong></div>
+            </div>
+            <div class="stats">
+              <div class="stat"><span class="muted">Carbs</span><strong id="sumC">0.0g</strong></div>
+              <div class="stat"><span class="muted">Fat</span><strong id="sumF">0.0g</strong></div>
+              <div class="stat"><span class="muted">Sugar / Na</span><strong id="sumSugNa">0g / 0mg</strong></div>
+            </div>
+
+            <div class="burn-box tl-blue" id="burnOffBox">🚶 To Balance This Meal: 0 mins walk</div>
+
+            <div class="radar">
+              <div id="sugarRadarCard"><span class="muted">Sugar</span><br><strong id="sugarFlag">🔵 Steady</strong></div>
+              <div id="bpRadarCard"><span class="muted">BP / Sodium</span><br><strong id="bpFlag">🔵 BP Friendly</strong></div>
+            </div>
+
+            <div class="micro" id="microBox">
+              <div>✅ <strong>Covered:</strong> None yet</div>
+              <div>⚠️ <strong>Missing:</strong> VA, VC, Ca, Mg, K</div>
+              <div style="margin-top:4px;">💡 <strong>Tip:</strong> Add a raw salad, lemon squeeze, or chaas.</div>
+            </div>
+
+            <div id="plateList"></div>
+            <button class="btn" style="margin-top:10px;width:100%;" id="clearBtn">Clear Plate</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>BMI Calculator</h2>
+            <span class="badge b-blue" id="bmiCategory">--</span>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>Height (cm)</label><input type="number" id="bmiHeight" value="175" min="80" max="250" /></div>
+              <div class="field"><label>Weight (kg)</label><input type="number" id="bmiWeight" value="68" min="20" max="300" /></div>
+            </div>
+            <div class="bmi-result tl-blue" id="bmiResultBox">
+              <span>BMI: <span id="bmiValue">--</span></span>
+              <span class="muted" id="bmiBurnRef">Burn-off wt: 68 kg</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Daily Protein & Fiber Target</h2>
+            <span class="badge b-blue" id="goalBadge">General Health</span>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>Weight (kg)</label><input type="number" id="pfWeight" value="68" min="25" max="250" /></div>
+              <div class="field">
+                <label>Goal</label>
+                <select id="pfGoal">
+                  <option value="health">General Health</option>
+                  <option value="loss">Weight Loss</option>
+                  <option value="muscle">Muscle Gain</option>
+                  <option value="diabetes">Diabetes Control</option>
+                </select>
+              </div>
+            </div>
+            <div class="target-strip">
+              <div class="target-box tl-blue">
+                <span class="muted">Protein Target</span>
+                <strong id="pfProteinVal">68g</strong>
+              </div>
+              <div class="target-box tl-amber">
+                <span class="muted">Fiber Target</span>
+                <strong id="pfFiberVal">30g</strong>
+              </div>
+            </div>
+            <div class="eq-box tl-blue" id="pfEquivalent">
+              <strong>Equivalent:</strong> Loading...
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Smart Swap Comparator</h2>
+            <span class="badge b-blue" id="cmpStatusBadge">Lower kcal Swap</span>
+          </div>
+          <div class="panel-body">
+            <div class="field" style="margin-bottom:8px;">
+              <label>Search Food A</label>
+              <input type="text" id="cmpASearch" placeholder="Type to search (e.g. biryani, naan, bhakri)..." />
+            </div>
+            <div class="compare-grid">
+              <div class="field"><label>Food A</label><select id="cmpA"></select></div>
+              <div class="field"><label>Suggested Food B (Lower kcal)</label><select id="cmpB"></select></div>
+            </div>
+            <div class="preset-row">
+              <button class="preset-btn" data-a="jowar_bhakri">Top Green: Bhakri</button>
+              <button class="preset-btn" data-a="butter_naan">Swap: Naan</button>
+              <button class="preset-btn" data-a="chicken_biryani">Swap: Biryani</button>
+              <button class="preset-btn" data-a="paneer_butter_masala">Swap: Paneer Masala</button>
+            </div>
+            <div class="compare-grid" id="cmpCards"></div>
+            <div class="compare-verdict" id="cmpVerdict"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Hydration & Electrolytes</h2>
+            <span class="badge b-blue" id="weatherBadge">Normal Indoors</span>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="field"><label>Weight (kg)</label><input type="number" id="hydWeight" value="68" min="25" max="250" /></div>
+              <div class="field">
+                <label>Weather / Activity</label>
+                <select id="hydWeather">
+                  <option value="normal">Normal Indoors</option>
+                  <option value="hot">Hot Outdoors (Pune/Summer)</option>
+                  <option value="workout">Workout</option>
+                </select>
+              </div>
+            </div>
+            <div class="hydration-out tl-blue" id="hydOutput"></div>
+            <div class="pair-chips" id="hydPairs"></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  
+  <footer class="site-footer">
+    <div>
+      <strong>Healthy food count</strong> <span class="muted">by Mahir Bhushan Gandhi • Pune</span>
+      <div class="muted">Contact: 9822752455 | GitHub: mahirgandhi1228 | Insta ID- Mahirgandhi28</div>
+    </div>
+    <div class="footer-links">
+      <a href="https://mail.google.com/mail/u/0/">Email</a>
+      <a href="https://www.linkedin.com/in/mahir-gandhi-294212434/" target="_blank" rel="noopener noreferrer">Linkedin</a>
+      <a href="https://github.com/mahirgandhi1228" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast">Copy text to share</div>
+
+  <script>
+    const FILTER_NAMES = {
+      all: "All Foods",
+      energy: "Low Energy",
+      restaurant: "Restaurant",
+      bpsugar: "BP / Sugar"
+    };
+
+    const NONVEG_14 = [
+      { id: "tandoori_chicken", name: "Chicken Tandoori", diet: "nonveg", subCat: "Poultry", traffic: "green", prep: "Restaurant", kcal: 275, p: 34, c: 4, f: 13, fib: 0.6, sug: 1.2, na: 560, vitamins: ["Mg", "K"] },
+      { id: "chicken_biryani", name: "Chicken Biryani", diet: "nonveg", subCat: "Poultry", traffic: "red", prep: "Restaurant", kcal: 460, p: 22, c: 52, f: 18, fib: 2.4, sug: 2.8, na: 850, vitamins: ["Mg"] },
+      { id: "butter_chicken", name: "Butter Chicken", diet: "nonveg", subCat: "Poultry", traffic: "orange", prep: "Homemade", kcal: 390, p: 26, c: 12, f: 25, fib: 1.5, sug: 5.5, na: 680, vitamins: ["VA", "K"] },
+      { id: "chicken_tikka_masala", name: "Chicken Tikka Masala", diet: "nonveg", subCat: "Poultry", traffic: "orange", prep: "Restaurant", kcal: 350, p: 28, c: 11, f: 21, fib: 1.6, sug: 4.2, na: 640, vitamins: ["VA"] },
+      { id: "mutton_curry", name: "Mutton Curry", diet: "nonveg", subCat: "Meat", traffic: "orange", prep: "Homemade", kcal: 365, p: 27, c: 8, f: 24, fib: 1.2, sug: 2.0, na: 540, vitamins: ["Mg", "K"], iron: true },
+      { id: "keema_pav", name: "Keema Pav", diet: "nonveg", subCat: "Meat", traffic: "orange", prep: "Homemade", kcal: 420, p: 24, c: 42, f: 16, fib: 2.2, sug: 2.5, na: 710, vitamins: ["Mg"], iron: true },
+      { id: "fish_curry", name: "Fish Curry", diet: "nonveg", subCat: "Seafood", traffic: "orange", prep: "Homemade", kcal: 240, p: 25, c: 7, f: 12, fib: 1.0, sug: 1.5, na: 460, vitamins: ["VA", "Mg", "K"] },
+      { id: "bombil_fry", name: "Bombil Fry", diet: "nonveg", subCat: "Seafood", traffic: "orange", prep: "Homemade", kcal: 225, p: 19, c: 11, f: 11, fib: 0.8, sug: 0.5, na: 420, vitamins: ["Ca", "K"] },
+      { id: "surmai_fry", name: "Surmai Fry", diet: "nonveg", subCat: "Seafood", traffic: "orange", prep: "Homemade", kcal: 265, p: 26, c: 8, f: 14, fib: 0.7, sug: 0.4, na: 450, vitamins: ["Mg", "K"] },
+      { id: "prawns_masala", name: "Prawns Masala", diet: "nonveg", subCat: "Seafood", traffic: "orange", prep: "Homemade", kcal: 230, p: 27, c: 6, f: 10, fib: 1.1, sug: 1.8, na: 520, vitamins: ["VC", "Mg"] },
+      { id: "egg_curry", name: "Egg Curry", diet: "nonveg", subCat: "Egg", traffic: "orange", prep: "Homemade", kcal: 255, p: 15, c: 9, f: 17, fib: 1.4, sug: 2.2, na: 480, vitamins: ["VA", "Ca"] },
+      { id: "egg_bhurji", name: "Egg Bhurji", diet: "nonveg", subCat: "Egg", traffic: "orange", prep: "Homemade", kcal: 220, p: 14, c: 5, f: 16, fib: 0.9, sug: 1.4, na: 410, vitamins: ["VA", "K"] },
+      { id: "boiled_egg_2", name: "Boiled Egg (2)", diet: "nonveg", subCat: "Egg", traffic: "orange", prep: "Homemade", kcal: 155, p: 13, c: 1.1, f: 10.6, fib: 0, sug: 1.1, na: 124, vitamins: ["VA", "Ca"] },
+      { id: "omelette", name: "Omelette", diet: "nonveg", subCat: "Egg", traffic: "orange", prep: "Homemade", kcal: 195, p: 13, c: 2.5, f: 14.5, fib: 0.5, sug: 1.0, na: 360, vitamins: ["VA", "K"] }
+    ];
+
+    const VEG_CORE = [
+      { id: "chaas", name: "Buttermilk (Chaas)", group: "Drinks & Beverages", traffic: "green", prep: "Homemade", kcal: 55, p: 3.5, c: 5, f: 1.8, fib: 0, sug: 4.5, na: 180, vitamins: ["Ca", "K"] },
+      { id: "coconut_water", name: "Coconut Water", group: "Drinks & Beverages", traffic: "green", prep: "Standard", kcal: 48, p: 1.8, c: 9.2, f: 0.5, fib: 2.6, sug: 6.5, na: 250, vitamins: ["VC", "Mg", "K"] },
+      { id: "coffee", name: "Black Coffee", group: "Drinks & Beverages", traffic: "green", prep: "Standard", kcal: 5, p: 0.2, c: 0.5, f: 0, fib: 0, sug: 0, na: 4, vitamins: ["Mg"] },
+      { id: "solkadhi", name: "Solkadhi", group: "Drinks & Beverages", traffic: "green", prep: "Homemade", kcal: 62, p: 1.4, c: 5.5, f: 3.8, fib: 0.8, sug: 1.2, na: 190, vitamins: ["VC", "K"] },
+      { id: "kairi_panha", name: "Kairi Panha", group: "Drinks & Beverages", traffic: "green", prep: "Homemade", kcal: 78, p: 0.4, c: 19, f: 0.1, fib: 0.9, sug: 14, na: 35, vitamins: ["VC", "K"] },
+      { id: "kokum_sarbat", name: "Kokum Sarbat", group: "Drinks & Beverages", traffic: "green", prep: "Homemade", kcal: 65, p: 0.2, c: 16, f: 0, fib: 0.4, sug: 13, na: 45, vitamins: ["VC", "K"] },
+
+      { id: "banana", name: "Banana", group: "Fruits & Dry Fruits", traffic: "green", prep: "Standard", kcal: 89, p: 1.1, c: 23, f: 0.3, fib: 2.6, sug: 12.2, na: 1, vitamins: ["VC", "Mg", "K"] },
+      { id: "mosambi", name: "Sweet Lime (Mosambi)", group: "Fruits & Dry Fruits", traffic: "green", prep: "Standard", kcal: 43, p: 0.8, c: 9.3, f: 0.3, fib: 0.5, sug: 7.5, na: 1, vitamins: ["VC", "Ca", "K"] },
+      { id: "peru", name: "Guava (Peru)", group: "Fruits & Dry Fruits", traffic: "green", prep: "Standard", kcal: 68, p: 2.6, c: 14.3, f: 1, fib: 5.4, sug: 8.9, na: 2, vitamins: ["VA", "VC", "Mg", "K"] },
+      { id: "almonds", name: "Soaked Almonds", group: "Fruits & Dry Fruits", traffic: "green", prep: "Standard", kcal: 118, p: 4.5, c: 4, f: 10, fib: 2.2, sug: 0.8, na: 1, vitamins: ["Ca", "Mg", "K"] },
+
+      { id: "methi", name: "Fenugreek (Methi)", group: "Leafy Greens & Vegetables", traffic: "green", prep: "Homemade", kcal: 49, p: 4.4, c: 6, f: 0.9, fib: 4.7, sug: 0.2, na: 76, vitamins: ["VA", "VC", "Ca", "Mg", "K"], iron: true },
+      { id: "palak", name: "Spinach (Palak)", group: "Leafy Greens & Vegetables", traffic: "green", prep: "Standard", kcal: 23, p: 2.9, c: 3.6, f: 0.4, fib: 2.2, sug: 0.4, na: 79, vitamins: ["VA", "VC", "Ca", "Mg", "K"], iron: true },
+      { id: "green_salad", name: "Green Salad", group: "Leafy Greens & Vegetables", traffic: "green", prep: "Restaurant", kcal: 24, p: 1.1, c: 5.2, f: 0.2, fib: 1.8, sug: 2.9, na: 15, vitamins: ["VA", "VC", "Mg", "K"] },
+
+      { id: "jowar_bhakri", name: "Jowar Bhakri", group: "Bhakri, Roti, Paratha & Breads", traffic: "green", prep: "Homemade", kcal: 150, p: 4.5, c: 31, f: 0.8, fib: 4.2, sug: 0.4, na: 5, vitamins: ["Mg", "K"] },
+      { id: "butter_naan", name: "Butter Naan", group: "Bhakri, Roti, Paratha & Breads", traffic: "red", prep: "Restaurant", kcal: 285, p: 7.5, c: 44, f: 8.5, fib: 2.1, sug: 2.4, na: 460, vitamins: [] },
+
+      { id: "dal_tadka", name: "Dal Tadka", group: "Dal, Usal, Kadhi & Paneer Gravies", traffic: "green", prep: "Homemade", kcal: 180, p: 9, c: 20, f: 7, fib: 5.2, sug: 1.6, na: 440, vitamins: ["VA", "VC", "Mg", "K"], iron: true },
+      { id: "paneer_tikka", name: "Paneer Tikka", group: "Dal, Usal, Kadhi & Paneer Gravies", traffic: "orange", prep: "Restaurant", kcal: 285, p: 17, c: 9, f: 19, fib: 1.8, sug: 3.2, na: 640, vitamins: ["VA", "Ca"] },
+      { id: "paneer_butter_masala", name: "Paneer Butter Masala", group: "Dal, Usal, Kadhi & Paneer Gravies", traffic: "red", prep: "Restaurant", kcal: 380, p: 12, c: 14, f: 31, fib: 2.4, sug: 6.5, na: 690, vitamins: ["VA"] },
+
+      { id: "curd_rice", name: "Curd Rice", group: "Rice & Poha Dishes", traffic: "green", prep: "Restaurant", kcal: 235, p: 6.2, c: 36, f: 7.2, fib: 1.1, sug: 4.5, na: 340, vitamins: ["Ca", "K"] },
+
+      { id: "oats", name: "Rolled Oats", group: "Breakfast, South Indian & Gujarati Snacks", traffic: "green", prep: "Standard", kcal: 150, p: 5, c: 27, f: 3, fib: 4, sug: 0.4, na: 2, vitamins: ["Mg", "K"] },
+      { id: "idli", name: "Idli (2 pcs)", group: "Breakfast, South Indian & Gujarati Snacks", traffic: "green", prep: "Homemade", kcal: 130, p: 4, c: 26, f: 1, fib: 1.8, sug: 0.4, na: 210, vitamins: ["Mg"] },
+
+      { id: "makhana", name: "Roasted Makhana (Fox Nuts)", group: "Street Food, Fast Food & Indo-Chinese", traffic: "green", prep: "Homemade", kcal: 105, p: 2.9, c: 23, f: 0.2, fib: 2.2, sug: 0.2, na: 45, vitamins: ["Mg", "K"] },
+      { id: "khari", name: "Khari / Butter Puff (2 pcs)", group: "Street Food, Fast Food & Indo-Chinese", traffic: "red", prep: "Standard", kcal: 165, p: 2.2, c: 16, f: 10.2, fib: 0.6, sug: 1.2, na: 175, vitamins: [] },
+      { id: "misal_pav", name: "Misal Pav", group: "Street Food, Fast Food & Indo-Chinese", traffic: "red", prep: "Restaurant", kcal: 510, p: 15, c: 62, f: 22, fib: 8.2, sug: 4.5, na: 890, vitamins: ["Mg", "K"] },
+      { id: "pav_bhaji", name: "Pav Bhaji", group: "Street Food, Fast Food & Indo-Chinese", traffic: "red", prep: "Restaurant", kcal: 480, p: 10, c: 58, f: 22, fib: 7.2, sug: 6.5, na: 820, vitamins: ["VA", "VC", "K"] },
+
+      { id: "shrikhand", name: "Shrikhand", group: "Sweets & Desserts", traffic: "red", prep: "Standard", kcal: 290, p: 6.5, c: 44, f: 9.5, fib: 0.2, sug: 41, na: 55, vitamins: ["Ca"] }
+    ];
+
+    const VEG_EXTRA_NAMES = [
+      "Papaya", "Watermelon", "Pomegranate", "Apple", "Orange", "Chickoo", "Custard Apple", "Jamun", "Pineapple",
+      "Grapes", "Kiwi", "Fig (Anjeer)", "Dates (3 pcs)", "Raisins", "Walnuts", "Cashews", "Pistachios",
+      "Bharli Vangi", "Bharlela Karela", "Gawar Sabzi", "Shevga Bhaji", "Dudhi Bhaji", "Dodki Bhaji", "Tondli Bhaji",
+      "Bhendi Fry", "Baingan Bharta", "Undhiyu", "Bajra Bhakri", "Nachni Bhakri", "Thalipeeth", "Pithla Bhakri",
+      "Tandoori Roti", "Garlic Naan", "Lachha Paratha", "Aloo Paratha", "Gobhi Paratha", "Paneer Paratha", "Chapati",
+      "Phulka", "Poori", "Bhatura", "Kulcha", "Thepla", "Methi Thepla", "Khakhra", "Jeera Khakhra",
+      "Dal Fry", "Dal Makhani", "Dal Dhokli", "Zunka", "Pitla", "Matki Usal", "Moong Usal", "Vatana Usal",
+      "Kadhi Pakora", "Rajma Chawal", "Chole Bhature", "Palak Paneer", "Kadai Paneer", "Matar Paneer", "Shahi Paneer",
+      "Malai Kofta", "Masale Bhat", "Varans Bhat", "Bhagar (Varai)", "Kanda Poha", "Batata Poha", "Tarri Poha",
+      "Indori Poha", "Jeera Rice", "Veg Pulao", "Veg Biryani", "Lemon Rice", "Tamarind Rice", "Pongal",
+      "Upma", "Rava Upma", "Vermicelli Upma", "Besan Chilla", "Moong Chilla", "Dosa (Plain)", "Masala Dosa",
+      "Set Dosa", "Rava Dosa", "Onion Uttapam", "Medu Vada", "Sambar", "Rasam", "Curd Vada", "Appam", "Puttu",
+      "Amboli", "Ghavan", "Khandvi", "Dhokla", "Fafda", "Handvo", "Kothimbir Vadi", "Aluchi Vadi",
+      "Sabudana Khichdi", "Sabudana Vada", "Pani Puri", "Sev Puri", "Dahi Puri", "Bhel Puri", "Ragda Patties",
+      "Dabeli", "Vada Pav", "Samosa", "Kachori", "Pakora", "Mirchi Bhaji", "Batata Vada", "French Fries",
+      "Veg Burger", "Grilled Sandwich", "Cheese Toast", "Frankie / Roll", "Hakka Noodles", "Schezwan Fried Rice",
+      "Manchurian Dry", "Chilli Paneer", "Momos (Steamed)", "Momos (Fried)", "Soup Tomato", "Soup Manchow",
+      "Soup Sweet Corn", "Puran Poli", "Modak (Steamed)", "Ukadiche Modak", "Rajgira Laddoo", "Sheera / Rava Kesari"
+    ];
+
+    const VEG_ITEMS = [
+      ...VEG_CORE.map(f => ({ ...f, diet: "veg" })),
+      ...VEG_EXTRA_NAMES.map((name, idx) => {
+        const isRest = /naan|tikka|makhani|kofta|burger|momos|noodles|manchurian|chilli|bhature|kulcha|soup|biryani/i.test(name);
+        const isSweet = /halwa|laddoo|poli|modak|kesari/i.test(name);
+        const isFruitVeg = /papaya|watermelon|pomegranate|apple|orange|chickoo|custard|jamun|pineapple|grapes|kiwi|fig|dates|raisins|bhaji|sabzi|vangi|karela|gawar|shevga|dudhi|dodki|tondli|bhendi|baingan|undhiyu/i.test(name);
+        const traffic = isSweet || /samosa|vada pav|kachori|fries|fried|bhature/i.test(name)
+          ? "red"
+          : isFruitVeg || /moong|dal|bhakri|idli|oats|chaas|coconut|whey|curd|sambar|rasam/i.test(name)
+            ? "green"
+            : "orange";
+        const prep = isRest ? "Restaurant" : /pani puri|sev puri|dahi puri|bhel|dabeli|pakora|bhaji/i.test(name) ? "Street" : "Homemade";
+        const kcal = isFruitVeg ? 48 + (idx % 58) : isSweet ? 225 + (idx % 120) : isRest ? 290 + (idx % 170) : 135 + (idx % 145);
+        const p = +((isFruitVeg ? 1.4 : 4.2) + (idx % 12) * 0.7).toFixed(1);
+        const c = +((isFruitVeg ? 11 : 24) + (idx % 26)).toFixed(1);
+        const f = +((isFruitVeg ? 0.5 : 3.8) + (idx % 14) * 0.8).toFixed(1);
+        const fib = +((isFruitVeg ? 2.4 : 0.8) + (idx % 4) * 0.8).toFixed(1);
+        const sug = isSweet ? +(16 + (idx % 18)).toFixed(1) : isFruitVeg ? +(5 + (idx % 10)).toFixed(1) : +(0.5 + (idx % 4) * 0.7).toFixed(1);
+        const na = isRest ? 540 + (idx % 320) : isFruitVeg ? 12 + (idx % 80) : 130 + (idx % 300);
+        const vitPool = ["VA", "VC", "Ca", "Mg", "K"];
+        const vitamins = vitPool.filter((_, vi) => (idx + vi) % 2 === 0 || (isFruitVeg && vi < 3));
+        return {
+          id: `veg_${idx + 1}`,
+          name,
+          diet: "veg",
+          group: isSweet ? "Sweets & Desserts" : isFruitVeg ? "Fruits & Vegetables" : "Indian Meals",
+          traffic,
+          prep,
+          kcal,
+          p,
+          c,
+          f,
+          fib,
+          sug,
+          na,
+          vitamins: vitamins.length ? vitamins : ["K"],
+          iron: /methi|palak|dal|moong|rajma|chole|dates|bhaji/i.test(name)
+        };
+      })
+    ];
+
+    const ALL_FOODS = [...VEG_ITEMS, ...NONVEG_14];
+
+    function readStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    let activeDiet = "all";
+    let activeFilter = "all";
+    let manualSwapB = false;
+    let customFoods = readStorage("mhr_custom_foods_v2", []);
+    let plate = readStorage("mhr_plate_v2", []);
+    let bodyProfile = readStorage("mhr_body_profile", { heightCm: 175, weightKg: 68 });
+
+    document.getElementById("bmiHeight").value = bodyProfile.heightCm;
+    document.getElementById("bmiWeight").value = bodyProfile.weightKg;
+    document.getElementById("pfWeight").value = bodyProfile.weightKg;
+    document.getElementById("hydWeight").value = bodyProfile.weightKg;
+
+    function getAllFoods() { return [...customFoods, ...ALL_FOODS]; }
+
+    function applyDietTheme() {
+      document.body.classList.remove("theme-veg", "theme-nonveg");
+      if (activeDiet === "veg") document.body.classList.add("theme-veg");
+      if (activeDiet === "nonveg") document.body.classList.add("theme-nonveg");
+    }
+
+    function tlClass(traffic) {
+      if (traffic === "green") return "tl-blue";
+      if (traffic === "red") return "tl-purple";
+      return "tl-amber";
+    }
+
+    function badgeClass(traffic) {
+      if (traffic === "green") return "b-blue";
+      if (traffic === "red") return "b-purple";
+      return "b-amber";
+    }
+
+    function trafficLabel(traffic) {
+      if (traffic === "green") return "Blue";
+      if (traffic === "red") return "Purple";
+      return "Yellow/Orange";
+    }
+
+    function getBurnOffText(totalKcal, userWeightKg = 68) {
+      if (totalKcal <= 0) return "0 mins walk";
+      const kcalPerMinWalk = 5.2 * (userWeightKg / 68);
+      const kcalPerMinCycle = 10.5 * (userWeightKg / 68);
+      const walkMins = Math.round(totalKcal / kcalPerMinWalk);
+      const cycleMins = Math.round(totalKcal / kcalPerMinCycle);
+      return `~${walkMins} mins brisk walk (or ${cycleMins} mins cycling)`;
+    }
+
+    function matchesFilter(food) {
+      if (activeDiet !== "all" && food.diet !== activeDiet) return false;
+      if (activeFilter === "energy") {
+        return (food.vitamins.includes("K") || food.vitamins.includes("Mg")) && food.f <= 14 && food.na < 450;
+      }
+      if (activeFilter === "restaurant") return food.prep === "Restaurant";
+      return true;
+    }
+
+    function updateDietCounts() {
+      const catalog = getAllFoods();
+      const vegCount = catalog.filter(f => f.diet === "veg").length;
+      const nonVegCount = catalog.filter(f => f.diet === "nonveg").length;
+
+      const allBtn = document.querySelector('#dietToggle [data-diet="all"]');
+      const vegBtn = document.querySelector('#dietToggle [data-diet="veg"]');
+      const nonVegBtn = document.querySelector('#dietToggle [data-diet="nonveg"]');
+
+      if (allBtn) allBtn.textContent = `All (${catalog.length})`;
+      if (vegBtn) vegBtn.textContent = `Veg (${vegCount})`;
+      if (nonVegBtn) nonVegBtn.textContent = `Non-Veg (${nonVegCount})`;
+    }
+
+    function renderFoodRowsHtml(rows) {
+      return rows.map(f => {
+        const isSafe = activeFilter === "bpsugar" && f.na <= 200 && f.fib >= 2.5 && f.sug <= 10;
+        const isRisk = activeFilter === "bpsugar" && (f.na > 550 || f.sug > 15);
+        const cls = isRisk ? "row-risk" : isSafe ? "row-safe" : "";
+        const dietBadge = `<span class="badge ${f.diet === "nonveg" ? "b-nonveg" : "b-veg"}">${f.diet === "nonveg" ? (f.subCat || "Non-Veg") : "Veg"}</span>`;
+        const tlBadge = `<span class="badge ${badgeClass(f.traffic)}">${trafficLabel(f.traffic)}</span>`;
+
+        return `<tr class="${cls}">
+          <td><strong>${f.name}</strong>${dietBadge}${tlBadge}<div class="muted">${f.prep}${f.group ? ` • ${f.group}` : ""}</div></td>
+          <td class="num">${f.kcal}</td>
+          <td class="num">${f.p} / ${f.c} / ${f.f}</td>
+          <td class="num">${f.fib}g</td>
+          <td class="num">${f.sug}g</td>
+          <td class="num">${f.na}mg</td>
+          <td class="num"><button class="btn btn-accent" onclick="addItem('${f.id}')">+ Add</button></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderFoods() {
+      updateDietCounts();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const t = document.getElementById("trafficSelect").value;
+      const catalog = getAllFoods();
+      const rows = catalog.filter(f => {
+        if (!matchesFilter(f)) return false;
+        if (t !== "all" && f.traffic !== t) return false;
+        if (q && !`${f.name} ${f.prep} ${f.subCat || ""} ${f.group || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const dietTag = activeDiet === "veg" ? "Veg" : activeDiet === "nonveg" ? "Non-Veg / Egg" : "All";
+      document.getElementById("listTitle").textContent = `${dietTag} — ${FILTER_NAMES[activeFilter]}`;
+      document.getElementById("countLabel").textContent = `${rows.length} / ${catalog.length} items`;
+
+      const tbody = document.getElementById("foodTbody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center;padding:18px;">No foods match this Veg/Non-Veg or filter selection.</td></tr>`;
+        return;
+      }
+
+      if (activeDiet === "all") {
+        const vegRows = rows.filter(f => f.diet === "veg");
+        const nonVegRows = rows.filter(f => f.diet === "nonveg");
+        tbody.innerHTML =
+          `<tr><td colspan="7" style="background:#dcfce7;color:#065f46;font-weight:800;">Vegetarian Items (${vegRows.length})</td></tr>` +
+          renderFoodRowsHtml(vegRows) +
+          `<tr><td colspan="7" style="background:#fee2e2;color:#991b1b;font-weight:800;">Non-Vegetarian & Egg Items (${nonVegRows.length})</td></tr>` +
+          renderFoodRowsHtml(nonVegRows);
+      } else {
+        tbody.innerHTML = renderFoodRowsHtml(rows);
+      }
+    }
+
+    window.addItem = function(id) {
+      const food = getAllFoods().find(x => x.id === id);
+      if (!food) return;
+      const found = plate.find(x => x.id === id);
+      if (found) found.qty += 1;
+      else plate.push({ ...food, qty: 1 });
+      writeStorage("mhr_plate_v2", plate);
+      renderPlate();
+    };
+
+    window.updateQty = function(id, val) {
+      const item = plate.find(x => x.id === id);
+      if (!item) return;
+      item.qty = Math.max(0.25, parseFloat(val) || 1);
+      writeStorage("mhr_plate_v2", plate);
+      renderPlate();
+    };
+
+    window.removeItem = function(id) {
+      plate = plate.filter(x => x.id !== id);
+      writeStorage("mhr_plate_v2", plate);
+      renderPlate();
+    };
+
+    function renderBMI() {
+      const hCm = Math.max(80, parseFloat(document.getElementById("bmiHeight").value) || 175);
+      const wKg = Math.max(20, parseFloat(document.getElementById("bmiWeight").value) || 68);
+      bodyProfile = { heightCm: hCm, weightKg: wKg };
+      writeStorage("mhr_body_profile", bodyProfile);
+
+      const hM = hCm / 100;
+      const bmi = wKg / (hM * hM);
+      const catEl = document.getElementById("bmiCategory");
+      const boxEl = document.getElementById("bmiResultBox");
+      let category = "Normal", cls = "b-blue", boxCls = "tl-blue";
+
+      if (bmi < 18.5) { category = "Underweight"; cls = "b-amber"; boxCls = "tl-amber"; }
+      else if (bmi >= 30) { category = "Obese"; cls = "b-purple"; boxCls = "tl-purple"; }
+      else if (bmi >= 25) { category = "Overweight"; cls = "b-amber"; boxCls = "tl-amber"; }
+
+      document.getElementById("bmiValue").textContent = bmi.toFixed(1);
+      catEl.textContent = category;
+      catEl.className = `badge ${cls}`;
+      boxEl.className = `bmi-result ${boxCls}`;
+      document.getElementById("bmiBurnRef").textContent = `Burn-off wt: ${wKg} kg`;
+    }
+
+    function renderProteinFiberTarget() {
+      const w = Math.max(25, parseFloat(document.getElementById("pfWeight").value) || bodyProfile.weightKg || 68);
+      const goal = document.getElementById("pfGoal").value;
+
+      const multMap = {
+        health: { label: "General Health", pMult: 1.0, fib: 30, badge: "b-blue", eq: activeDiet === "nonveg" ? "Boiled Egg (2) + Chicken Tandoori + Dal Tadka" : "3 Boiled Eggs (equiv) + 1 bowl Dal Tadka + 100g Paneer" },
+        loss: { label: "Weight Loss", pMult: 1.3, fib: 34, badge: "b-amber", eq: activeDiet === "nonveg" ? "Egg Bhurji + Fish Curry + Green Salad" : "2 Jowar Bhakris + 1 bowl Matki Usal + 1 Guava" },
+        muscle: { label: "Muscle Gain", pMult: 1.7, fib: 35, badge: "b-blue", eq: activeDiet === "nonveg" ? "Chicken Tandoori + Egg Curry + Prawns Masala" : "1 Whey Shake + Dal Tadka + Paneer Tikka" },
+        diabetes: { label: "Diabetes Control", pMult: 1.1, fib: 38, badge: "b-purple", eq: "Methi + Jowar Bhakri + Sprouted Moong + Guava" }
+      };
+
+      const cfg = multMap[goal] || multMap.health;
+      const pTarget = Math.round(w * cfg.pMult);
+      document.getElementById("goalBadge").textContent = cfg.label;
+      document.getElementById("goalBadge").className = `badge ${cfg.badge}`;
+      document.getElementById("pfProteinVal").textContent = `${pTarget}g`;
+      document.getElementById("pfFiberVal").textContent = `${cfg.fib}g`;
+      document.getElementById("pfEquivalent").innerHTML = `<strong>Indian Equivalent:</strong> Equals ${cfg.eq}.`;
+    }
+
+    function foodHealthScore(f) {
+      const tBonus = f.traffic === "green" ? 40 : f.traffic === "orange" ? 10 : -25;
+      return tBonus + f.p * 1.1 + f.fib * 2.2 - f.na * 0.015 - f.sug * 0.6;
+    }
+
+    function isTopTierGreen(f) {
+      return f.traffic === "green" && f.kcal <= 160 && f.na <= 260 && f.sug <= 10;
+    }
+
+    function suggestLowerKcalSwapFor(foodA, catalog) {
+      if (!foodA) return null;
+      const pool = catalog.filter(f => f.diet === foodA.diet && f.id !== foodA.id);
+      const lowerKcalGreens = pool.filter(f => f.traffic === "green" && f.kcal < foodA.kcal);
+      const lowerKcalAny = pool.filter(f => f.kcal < foodA.kcal);
+      const candidates = lowerKcalGreens.length ? lowerKcalGreens : lowerKcalAny;
+
+      if (!candidates.length) return foodA;
+
+      const ranked = candidates
+        .map(g => {
+          const kcalSaved = foodA.kcal - g.kcal;
+          const samePrep = g.prep === foodA.prep ? 14 : 0;
+          const simScore = samePrep + foodHealthScore(g) + kcalSaved * 0.18;
+          return { food: g, simScore };
+        })
+        .sort((x, y) => y.simScore - x.simScore);
+
+      const best = ranked[0]?.food;
+      if (isTopTierGreen(foodA) && (!best || foodA.kcal - best.kcal < 25)) {
+        return foodA;
+      }
+      return best || foodA;
+    }
+
+    function populateComparatorSelects(filterText = "") {
+      const catalog = getAllFoods().filter(f => activeDiet === "all" || f.diet === activeDiet);
+      const q = filterText.trim().toLowerCase();
+      const matchingA = q
+        ? catalog.filter(f => `${f.name} ${f.prep} ${f.subCat || ""}`.toLowerCase().includes(q))
+        : catalog;
+      const listA = matchingA.length ? matchingA : catalog;
+
+      const aSel = document.getElementById("cmpA");
+      const bSel = document.getElementById("cmpB");
+      const prevA = aSel.value;
+      const prevB = bSel.value;
+
+      aSel.innerHTML = listA.map(f => `<option value="${f.id}">${f.name} (${f.kcal} kcal)</option>`).join("");
+      aSel.value = listA.some(x => x.id === prevA) ? prevA : listA[0].id;
+
+      const allOpts = catalog.map(f => `<option value="${f.id}">${f.name} (${f.kcal} kcal)</option>`).join("");
+      bSel.innerHTML = allOpts;
+      if (manualSwapB && prevB && catalog.some(x => x.id === prevB)) {
+        bSel.value = prevB;
+      }
+    }
+
+    function renderComparator() {
+      const catalog = getAllFoods().filter(f => activeDiet === "all" || f.diet === activeDiet);
+      const a = catalog.find(x => x.id === document.getElementById("cmpA").value) || catalog[0];
+      const bSel = document.getElementById("cmpB");
+
+      if (!manualSwapB) {
+        const suggested = suggestLowerKcalSwapFor(a, catalog);
+        if (suggested) bSel.value = suggested.id;
+      }
+
+      const b = catalog.find(x => x.id === bSel.value) || a;
+      const sameChoice = a.id === b.id;
+      const statusBadge = document.getElementById("cmpStatusBadge");
+
+      if (sameChoice) {
+        statusBadge.textContent = "Top Green — Keep A";
+        statusBadge.className = "badge b-blue";
+      } else {
+        statusBadge.textContent = `Swap: ${trafficLabel(b.traffic)}`;
+        statusBadge.className = `badge ${badgeClass(b.traffic)}`;
+      }
+
+      const cardHtml = (f, label) => `
+        <div class="compare-card ${tlClass(f.traffic)}">
+          <div class="muted">${label} • ${trafficLabel(f.traffic)}</div>
+          <h3>${f.name}</h3>
+          <div>🔥 ${f.kcal} kcal | 💪 ${f.p}g P</div>
+          <div>🌾 ${f.fib}g fiber | 🍬 ${f.sug}g sug</div>
+          <div>🧂 ${f.na}mg Na</div>
+          <button class="btn" style="margin-top:6px;width:100%;" onclick="addItem('${f.id}')">+ Add ${label}</button>
+        </div>
+      `;
+
+      document.getElementById("cmpCards").innerHTML = cardHtml(a, "A") + cardHtml(b, sameChoice ? "B (Same)" : "B");
+
+      const verdictEl = document.getElementById("cmpVerdict");
+      const diff = a.kcal - b.kcal;
+      if (sameChoice) {
+        verdictEl.className = "compare-verdict tl-blue";
+        verdictEl.textContent = `${a.name} is already a top-tier low-kcal green pick—kept as both A and B.`;
+      } else if (diff > 0) {
+        verdictEl.className = "compare-verdict tl-blue";
+        verdictEl.textContent = `Smart Swap: ${b.name} saves ${diff} kcal vs ${a.name}.`;
+      } else {
+        verdictEl.className = "compare-verdict tl-amber";
+        verdictEl.textContent = `Comparison: ${b.name} has ${Math.abs(diff)} more kcal than ${a.name}.`;
+      }
+    }
+
+    function renderHydration() {
+      const w = Math.max(25, parseFloat(document.getElementById("hydWeight").value) || bodyProfile.weightKg || 68);
+      const weather = document.getElementById("hydWeather").value;
+
+      const cfg = {
+        normal: { label: "Normal Indoors", badge: "b-blue", cls: "tl-blue", perKg: 0.033, note: "Steady baseline hydration." },
+        hot: { label: "Hot Outdoors", badge: "b-amber", cls: "tl-amber", perKg: 0.042, note: "Replenish sodium & potassium for headache/heat." },
+        workout: { label: "Workout", badge: "b-purple", cls: "tl-purple", perKg: 0.046, note: "Add post-session fluids & minerals." }
+      }[weather];
+
+      const liters = +(w * cfg.perKg).toFixed(1);
+      const glasses = Math.max(6, Math.round((liters * 1000) / 250));
+
+      document.getElementById("weatherBadge").textContent = cfg.label;
+      document.getElementById("weatherBadge").className = `badge ${cfg.badge}`;
+      const outEl = document.getElementById("hydOutput");
+      outEl.className = `hydration-out ${cfg.cls}`;
+      outEl.innerHTML = `<strong>Target: ${liters} L (${glasses} × 250ml glasses)</strong><div class="muted">${cfg.note}</div>`;
+
+      const pairs = [
+        { id: "coconut_water", text: "+ Coconut Water" },
+        { id: "chaas", text: "+ Buttermilk (Chaas)" },
+        { id: "mosambi", text: "+ Sweet Lime (Mosambi)" }
+      ];
+      document.getElementById("hydPairs").innerHTML = pairs
+        .map(p => `<button class="pair-chip" onclick="addItem('${p.id}')">${p.text}</button>`)
+        .join("");
+    }
+
+    function getPlateState() {
+      const totals = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0 };
+      const vitSet = new Set();
+      let greenQty = 0, redQty = 0, totalQty = 0, hasIron = false, hasVC = false;
+
+      plate.forEach(item => {
+        const q = item.qty;
+        totalQty += q;
+        totals.kcal += item.kcal * q;
+        totals.protein += item.p * q;
+        totals.carbs += item.c * q;
+        totals.fat += item.f * q;
+        totals.fiber += item.fib * q;
+        totals.sugar += item.sug * q;
+        totals.sodium += item.na * q;
+        if (item.traffic === "green") greenQty += q;
+        if (item.traffic === "red") redQty += q;
+        (item.vitamins || []).forEach(v => vitSet.add(v));
+        if (item.iron) hasIron = true;
+        if ((item.vitamins || []).includes("VC")) hasVC = true;
+      });
+
+      const allVit = ["VA", "VC", "Ca", "Mg", "K"];
+      const coveredVitamins = allVit.filter(v => vitSet.has(v));
+      const missingVitamins = allVit.filter(v => !vitSet.has(v));
+
+      let plateScore = 0;
+      if (totalQty > 0) {
+        plateScore = 55 + Math.round((greenQty / totalQty) * 25);
+        if (totals.protein >= 12) plateScore += 10;
+        if (totals.fiber >= 4) plateScore += 10;
+        plateScore -= redQty * 12;
+        if (totals.sodium > 1200) plateScore -= 12;
+        plateScore = Math.max(0, Math.min(100, plateScore));
+      }
+
+      const boostTip = hasIron && !hasVC
+        ? "Squeeze fresh lemon or add amla/guava to boost iron absorption."
+        : totals.sodium > 500
+          ? "Pair with green salad, cucumber, or chaas to balance sodium."
+          : "Add raw tomato, guava, or chaas for extra micronutrients.";
+
+      return { totals, coveredVitamins, missingVitamins, plateScore, boostTip };
+    }
+
+    function generateCopySummary(plateItems, totals, coveredVitamins, missingVitamins, plateScore, boostTip, savedWeight) {
+      const now = new Date().toLocaleString("en-IN", {
+        day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+      });
+
+      const itemLines = plateItems.length
+        ? plateItems.map(item => `• ${item.qty}x ${item.name} (${Math.round(item.kcal * item.qty)} kcal)`).join("\n")
+        : "• No items logged";
+
+      const bpFlag = totals.sodium > 800 ? "🟣 High Sodium" : totals.sodium > 500 ? "🟡 Watch Sodium" : "🔵 BP Friendly";
+      const sugarFlag = totals.sugar > 20 ? "🟣 High Sugar" : totals.sugar > 10 ? "🟡 Moderate Sugar" : "🔵 Steady";
+
+      return `🍽️ *PLATE NUTRITION CHECK* (${now})
+━━━━━━━━━━━━━━━━━━━━━━
+🥗 *Items Logged:*
+${itemLines}
+
+📊 *Plate Totals:*
+🔥 *Energy Gained:* ${Math.round(totals.kcal)} kcal
+🚶 *To Balance This Meal:* ${getBurnOffText(totals.kcal, savedWeight)}
+💪 *Protein:* ${totals.protein.toFixed(1)}g | 🍚 *Carbs:* ${totals.carbs.toFixed(1)}g | 🥑 *Fat:* ${totals.fat.toFixed(1)}g
+🌾 *Fiber:* ${totals.fiber.toFixed(1)}g | 🍬 *Sugar:* ${totals.sugar.toFixed(1)}g | 🧂 *Sodium:* ${Math.round(totals.sodium)}mg
+
+🧬 *Vitamins & Minerals:*
+✅ *Covered:* ${coveredVitamins.length ? coveredVitamins.join(", ") : "None yet"}
+⚠️ *Missing:* ${missingVitamins.length ? missingVitamins.join(", ") : "All 5 Covered!"}
+
+🚦 *Health Radar:*
+- *Blood Sugar:* ${sugarFlag} (${totals.sugar.toFixed(1)}g sugar, ${totals.fiber.toFixed(1)}g fiber)
+- *Blood Pressure:* ${bpFlag} (${Math.round(totals.sodium)}mg Na)
+- *Plate Score:* ${plateScore}/100
+
+💡 *Smart Tip:*
+${boostTip}
+━━━━━━━━━━━━━━━━━━━━━━`;
+    }
+
+    function renderPlate() {
+      const { totals, coveredVitamins, missingVitamins, plateScore, boostTip } = getPlateState();
+      const savedWeight = bodyProfile.weightKg || 68;
+
+      document.getElementById("sumKcal").textContent = Math.round(totals.kcal);
+      document.getElementById("sumP").textContent = `${totals.protein.toFixed(1)}g`;
+      document.getElementById("sumC").textContent = `${totals.carbs.toFixed(1)}g`;
+      document.getElementById("sumF").textContent = `${totals.fat.toFixed(1)}g`;
+      document.getElementById("sumFib").textContent = `${totals.fiber.toFixed(1)}g`;
+      document.getElementById("sumSugNa").textContent = `${totals.sugar.toFixed(1)}g / ${Math.round(totals.sodium)}mg`;
+      document.getElementById("scoreText").textContent = plate.length ? `${plateScore}/100` : "--/100";
+
+      const burnEl = document.getElementById("burnOffBox");
+      burnEl.textContent = `🚶 To Balance This Meal: ${getBurnOffText(totals.kcal, savedWeight)}`;
+      burnEl.className = `burn-box ${totals.kcal > 700 ? "tl-purple" : totals.kcal > 400 ? "tl-amber" : "tl-blue"}`;
+
+      const sugCard = document.getElementById("sugarRadarCard");
+      const bpCard = document.getElementById("bpRadarCard");
+      document.getElementById("sugarFlag").textContent =
+        totals.sugar > 20 ? "🟣 High Sugar" : totals.sugar > 10 ? "🟡 Moderate Sugar" : "🔵 Steady";
+      sugCard.className = totals.sugar > 20 ? "tl-purple" : totals.sugar > 10 ? "tl-amber" : "tl-blue";
+
+      document.getElementById("bpFlag").textContent =
+        totals.sodium > 800 ? "🟣 High Sodium" : totals.sodium > 500 ? "🟡 Watch Sodium" : "🔵 BP Friendly";
+      bpCard.className = totals.sodium > 800 ? "tl-purple" : totals.sodium > 500 ? "tl-amber" : "tl-blue";
+
+      document.getElementById("microBox").innerHTML = `
+        <div>✅ <strong>Covered:</strong> ${coveredVitamins.length ? coveredVitamins.join(", ") : "None yet"}</div>
+        <div>⚠️ <strong>Missing:</strong> ${missingVitamins.length ? missingVitamins.join(", ") : "All 5 Covered!"}</div>
+        <div style="margin-top:4px;">💡 <strong>Tip:</strong> ${boostTip}</div>
+      `;
+
+      document.getElementById("plateList").innerHTML = plate.length
+        ? plate.map(item => `
+          <div class="plate-row">
+            <div><strong>${item.name}</strong> <span class="badge ${badgeClass(item.traffic)}">${trafficLabel(item.traffic)}</span><div class="muted">${Math.round(item.kcal * item.qty)} kcal</div></div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="number" step="0.5" min="0.25" value="${item.qty}" onchange="updateQty('${item.id}', this.value)" />
+              <button class="btn" onclick="removeItem('${item.id}')">✕</button>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="muted">Click <strong>+ Add</strong> to check a plate.</div>`;
+    }
+
+    document.getElementById("dietToggle").addEventListener("click", e => {
+      const btn = e.target.closest(".diet-btn");
+      if (!btn) return;
+      activeDiet = btn.dataset.diet;
+      document.querySelectorAll("#dietToggle .diet-btn").forEach(b => b.classList.toggle("active", b === btn));
+      applyDietTheme();
+      manualSwapB = false;
+      populateComparatorSelects(document.getElementById("cmpASearch").value);
+      renderComparator();
+      renderProteinFiberTarget();
+      renderFoods();
+    });
+
+    document.getElementById("customFoodForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("cfName").value.trim();
+      if (!name) return;
+      customFoods.unshift({
+        id: "custom_" + Date.now(),
+        name,
+        diet: document.getElementById("cfDiet").value,
+        traffic: document.getElementById("cfTraffic").value,
+        prep: document.getElementById("cfPrep").value,
+        kcal: parseFloat(document.getElementById("cfKcal").value) || 0,
+        p: parseFloat(document.getElementById("cfP").value) || 0,
+        c: parseFloat(document.getElementById("cfC").value) || 0,
+        f: parseFloat(document.getElementById("cfF").value) || 0,
+        fib: parseFloat(document.getElementById("cfFib").value) || 0,
+        sug: parseFloat(document.getElementById("cfSug").value) || 0,
+        na: parseFloat(document.getElementById("cfNa").value) || 0,
+        vitamins: ["K"]
+      });
+      writeStorage("mhr_custom_foods_v2", customFoods);
+      e.target.reset();
+      manualSwapB = false;
+      populateComparatorSelects(document.getElementById("cmpASearch").value);
+      renderFoods();
+      renderComparator();
+    });
+
+    document.getElementById("bmiHeight").addEventListener("input", () => { renderBMI(); renderPlate(); });
+    document.getElementById("bmiWeight").addEventListener("input", () => {
+      renderBMI();
+      document.getElementById("pfWeight").value = document.getElementById("bmiWeight").value;
+      document.getElementById("hydWeight").value = document.getElementById("bmiWeight").value;
+      renderProteinFiberTarget();
+      renderHydration();
+      renderPlate();
+    });
+
+    document.getElementById("pfWeight").addEventListener("input", renderProteinFiberTarget);
+    document.getElementById("pfGoal").addEventListener("change", renderProteinFiberTarget);
+
+    document.getElementById("cmpASearch").addEventListener("input", e => {
+      manualSwapB = false;
+      populateComparatorSelects(e.target.value);
+      renderComparator();
+    });
+    document.getElementById("cmpA").addEventListener("change", () => {
+      manualSwapB = false;
+      renderComparator();
+    });
+    document.getElementById("cmpB").addEventListener("change", () => {
+      manualSwapB = true;
+      renderComparator();
+    });
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        manualSwapB = false;
+        document.getElementById("cmpASearch").value = "";
+        populateComparatorSelects("");
+        document.getElementById("cmpA").value = btn.dataset.a;
+        renderComparator();
+      });
+    });
+
+    document.getElementById("hydWeight").addEventListener("input", renderHydration);
+    document.getElementById("hydWeather").addEventListener("change", renderHydration);
+
+    document.getElementById("filterBar").addEventListener("click", e => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll("#filterBar .pill").forEach(p => p.classList.toggle("active", p === btn));
+      renderFoods();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderFoods);
+    document.getElementById("trafficSelect").addEventListener("change", renderFoods);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      plate = [];
+      writeStorage("mhr_plate_v2", plate);
+      renderPlate();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const state = getPlateState();
+      const text = generateCopySummary(
+        plate,
+        state.totals,
+        state.coveredVitamins,
+        state.missingVitamins,
+        state.plateScore,
+        state.boostTip,
+        bodyProfile.weightKg || 68
+      );
+      try { await navigator.clipboard.writeText(text); } catch {}
+      const toast = document.getElementById("toast");
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 1800);
+    });
+
+    applyDietTheme();
+    renderBMI();
+    renderProteinFiberTarget();
+    populateComparatorSelects("");
+    renderComparator();
+    renderHydration();
+    renderFoods();
+    renderPlate();
+  </script>
+  <p> <style position=center>#mahirgandhi</style></p>
+</body>
+</html>
