@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Lifestyle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg-sky: #dceeff;
+            --bg-sky-deep: #c4e0fc;
+            --printer-yellow: #ffe680;
+            --printer-yellow-shade: #d9be54;
+            --printer-mono-badge: #e5e7eb;
+            --paper-white: #fcfdff;
+            --ink-mono: #1f2937;
+            --ink-muted: #4b5563;
+            --grey-pill: #e5e7eb;
+            --grey-border: #9ca3af;
+            --green-accent: #15803d;
+            --green-soft: #dcfce7;
+            --mono-selected: #111827;
+            --mono-selected-text: #ffffff;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+        }
+
+        body.dark-mode {
+            --bg-sky: #132238;
+            --bg-sky-deep: #0b1524;
+            --printer-yellow: #d4b238;
+            --printer-yellow-shade: #967b1c;
+            --printer-mono-badge: #27303f;
+            --paper-white: #18202c;
+            --ink-mono: #f3f4f6;
+            --ink-muted: #9ca3af;
+            --grey-pill: #262f3d;
+            --grey-border: #4b5563;
+            --green-accent: #4ade80;
+            --green-soft: #143624;
+            --mono-selected: #e5e7eb;
+            --mono-selected-text: #111827;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(180deg, var(--bg-sky) 0%, var(--bg-sky-deep) 100%);
+            color: var(--ink-mono);
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        .hype-shell {
+            width: 100%;
+            max-width: 440px;
+            min-height: 100dvh;
+            padding: 12px 14px 18px;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 10px;
+            position: relative;
+        }
+
+        /* Top Yellow Receipt Printer + Sliding Paper */
+        .printer-zone {
+            position: relative;
+            z-index: 2;
+        }
+
+        .printer-housing {
+            background: var(--printer-yellow);
+            color: #1f2937;
+            border: 2px solid #1f2937;
+            border-radius: var(--radius-lg);
+            padding: 11px 16px 13px;
+            box-shadow: 0 6px 0 var(--printer-yellow-shade), 0 12px 24px rgba(17, 24, 39, 0.14);
+            position: relative;
+            z-index: 4;
+        }
+
+        .printer-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 9px;
+        }
+
+        .printer-brand {
+            font-family: "Space Mono", monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .printer-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .printer-led {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-family: "Space Mono", monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: var(--green-soft);
+            color: var(--green-accent);
+            border: 1.5px solid #1f2937;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        .led-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #16a34a;
+        }
+
+        .theme-btn {
+            font-family: "Space Mono", monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: #374151;
+            color: #f9fafb;
+            border: 1.5px solid #1f2937;
+            padding: 3px 9px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.14s ease, background-color 0.15s ease;
+        }
+
+        .theme-btn:active {
+            transform: scale(0.96);
+        }
+
+        .printer-slot {
+            height: 13px;
+            background: #1f2937;
+            border-radius: 999px;
+            box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .paper-clip {
+            overflow: hidden;
+            padding: 0 10px 14px;
+            margin-top: -6px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .receipt-paper {
+            background: var(--paper-white);
+            border-left: 1.5px dashed var(--grey-border);
+            border-right: 1.5px dashed var(--grey-border);
+            font-family: "Space Mono", monospace;
+            color: var(--ink-mono);
+            padding: 15px 15px 25px;
+            position: relative;
+            box-shadow: 0 14px 28px rgba(17, 24, 39, 0.14);
+            transform: translateY(-102%);
+            opacity: 0;
+            transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+        }
+
+        .receipt-paper.printed {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .receipt-paper.printing-flash {
+            animation: paperJitter 0.36s ease;
+        }
+
+        @keyframes paperJitter {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            35% { transform: translateY(2px) translateX(-1.5px); }
+            70% { transform: translateY(1px) translateX(1.5px); }
+        }
+
+        .receipt-paper::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -9px;
+            height: 10px;
+            background:
+                linear-gradient(-45deg, transparent 5px, var(--paper-white) 5px),
+                linear-gradient(45deg, transparent 5px, var(--paper-white) 5px);
+            background-size: 10px 10px;
+            background-repeat: repeat-x;
+            filter: drop-shadow(0 3px 2px rgba(17, 24, 39, 0.08));
+        }
+
+        .receipt-center {
+            text-align: center;
+        }
+
+        .pixel-stars {
+            display: inline-flex;
+            gap: 4px;
+            margin-bottom: 6px;
+        }
+
+        .pixel-star {
+            width: 12px;
+            height: 12px;
+            background: var(--green-accent);
+            clip-path: polygon(
+                35% 0%, 65% 0%,
+                65% 35%, 100% 35%,
+                100% 65%, 65% 65%,
+                65% 100%, 35% 100%,
+                35% 65%, 0% 65%,
+                0% 35%, 35% 35%
+            );
+        }
+
+        .receipt-heading {
+            font-size: 0.92rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        .receipt-meta {
+            font-size: 0.68rem;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        .dashed-rule {
+            border: none;
+            border-top: 1.5px dashed var(--grey-border);
+            margin: 9px 0;
+        }
+
+        .hype-quote {
+            font-size: 0.75rem;
+            font-weight: 700;
+            line-height: 1.5;
+            background: var(--green-soft);
+            color: var(--green-accent);
+            border-left: 3px solid var(--green-accent);
+            padding: 7px 9px;
+            margin: 8px 0 9px;
+        }
+
+        .breakdown-scroll {
+            max-height: 155px;
+            overflow-y: auto;
+            padding-right: 3px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 0.69rem;
+            line-height: 1.4;
+            margin-bottom: 4px;
+        }
+
+        .item-price {
+            font-weight: 700;
+            white-space: nowrap;
+            color: var(--green-accent);
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .verdict-sub {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--green-accent);
+            margin-top: 3px;
+        }
+
+        .save-img-btn {
+            width: 100%;
+            margin-top: 11px;
+            background: var(--mono-selected);
+            color: var(--mono-selected-text);
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-family: "Space Mono", monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, opacity 0.15s ease;
+        }
+
+        .save-img-btn:active {
+            transform: scale(0.96);
+        }
+
+        .mid-space {
+            min-height: 4px;
+        }
+
+        /* Bottom 40%+ Thumb Zone */
+        .thumb-controls {
+            background: var(--paper-white);
+            border: 1.5px solid var(--grey-border);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px 14px;
+            box-shadow: 0 12px 28px rgba(17, 24, 39, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            z-index: 5;
+        }
+
+        .q-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .q-step-badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--ink-mono);
+            background: var(--grey-pill);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .q-nav-mini {
+            display: flex;
+            gap: 5px;
+        }
+
+        .mini-nav-btn {
+            background: var(--grey-pill);
+            border: 1.5px solid var(--grey-border);
+            color: var(--ink-mono);
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-family: inherit;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease;
+        }
+
+        .mini-nav-btn:active {
+            transform: scale(0.96);
+        }
+
+        .situation-prompt {
+            font-size: 0.9rem;
+            font-weight: 800;
+            line-height: 1.3;
+            color: var(--ink-mono);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .choice-pill {
+            background: var(--grey-pill);
+            color: var(--ink-mono);
+            border: 1.5px solid var(--grey-border);
+            border-radius: 16px;
+            padding: 9px 10px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.14s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .choice-pill:active {
+            transform: scale(0.96);
+        }
+
+        .choice-pill.active {
+            background: var(--green-soft);
+            color: var(--green-accent);
+            border-color: var(--green-accent);
+            box-shadow: 0 3px 0 var(--green-accent);
+        }
+
+        .print-3d-btn {
+            width: 100%;
+            margin-top: 2px;
+            background: var(--mono-selected);
+            color: var(--mono-selected-text);
+            border: 2px solid var(--green-accent);
+            border-radius: var(--radius-md);
+            padding: 13px 18px;
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--green-accent);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .print-3d-btn:active {
+            transform: translateY(3px) scale(0.96);
+            box-shadow: 0 2px 0 var(--green-accent);
+        }
+
+        /* Micro-Confetti */
+        .confetti-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 40;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            animation: burstPiece 700ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes burstPiece {
+            0% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(0.45);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="confetti-layer" id="confettiLayer"></div>
+
+    <div class="hype-shell">
+        <!-- Top Yellow Printer Slot + Thermal Receipt -->
+        <section class="printer-zone" aria-label="🖨️Retro receipt printer🖨️">
+            <div class="printer-housing">
+                <div class="printer-top-row">
+                    <span class="printer-brand">Lifestyle quality tracker</span>
+                    <div class="printer-actions">
+                        <span class="printer-led"><span class="led-dot"></span>SCANNING YOU</span>
+                        <button class="theme-btn" id="themeToggleBtn" type="button">Change view mode</button>
+                    </div>
+                </div>
+                <div class="printer-slot"></div>
+            </div>
+
+            <div class="paper-clip">
+                <article class="receipt-paper" id="receiptPaper" aria-live="polite">
+                    <div class="receipt-center">
+                        <div class="pixel-stars" aria-hidden="true">
+                            <span class="pixel-star"></span>
+                            <span class="pixel-star"></span>
+                            <span class="pixel-star"></span>
+                            <span class="pixel-star"></span>
+                        </div>
+                        <div class="receipt-heading">THE LIFESTLE RECEIPT</div>
+                        <div class="receipt-meta" id="receiptMeta">RECIEPT NO. 001 __MR.CREATIONS__</div>
+                    </div>
+
+                    <hr class="dashed-rule" />
+
+                    <p class="hype-quote" id="hypeMessage"></p>
+
+                    <div class="breakdown-scroll" id="itemizedList"></div>
+
+                    <hr class="dashed-rule" />
+
+                    <div class="total-line">
+                        <span>TOTAL POINTS</span>
+                        <span id="totalOutOf800">0 / 800</span>
+                    </div>
+                    <div class="verdict-sub">
+                        <span>Mahir's verdict</span>
+                        <span>100% worth it</span>
+                    </div>
+
+                    <button class="save-img-btn" id="saveImgBtn" type="button">Save as Image</button>
+                </article>
+            </div>
+        </section>
+
+        <div class="mid-space"></div>
+
+        <!-- Bottom 40%+ Thumb Zone: 8 Qualities x 4 Shuffled Single Choices -->
+        <section class="thumb-controls" aria-label="8 human life qualities">
+            <div class="q-header-row">
+                <span class="q-step-badge" id="stepBadge">Quality 1 / 8</span>
+                <div class="q-nav-mini">
+                    <button class="mini-nav-btn" id="prevQBtn" type="button">Prev</button>
+                    <button class="mini-nav-btn" id="nextQBtn" type="button">Next</button>
+                </div>
+            </div>
+
+            <div class="situation-prompt" id="situationPrompt"></div>
+
+            <div class="options-grid" id="optionsGrid"></div>
+
+            <button class="print-3d-btn" id="printBtn" type="button">🖨️Print My Receipt🖨️</button>
+        </section>
+    </div>
+
+    <script>
+        function shuffleArray(list) {
+            const copy = [...list];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        const BASE_QUALITIES = [
+            {
+                quality: "Morning Wake-Up",
+                prompt: "After waking up, what do you feel?",
+                options: [
+                    { label: "Fresh", pts: 100 },
+                    { label: "Normal", pts: 75 },
+                    { label: "Drowsy", pts: 50 },
+                    { label: "Tired", pts: 25 }
+                ]
+            },
+            {
+                quality: "Focus & Drive",
+                prompt: "When a task needs steady attention, how focused are you?",
+                options: [
+                    { label: "Locked in", pts: 100 },
+                    { label: "Mostly steady", pts: 75 },
+                    { label: "Easily distracted", pts: 50 },
+                    { label: "Scattered", pts: 25 }
+                ]
+            },
+            {
+                quality: "Sudden Plan Change",
+                prompt: "When plans shift unexpectedly, how do you adapt?",
+                options: [
+                    { label: "Roll with it", pts: 100 },
+                    { label: "Adjust calmly", pts: 75 },
+                    { label: "Hesitate a bit", pts: 50 },
+                    { label: "Flustered", pts: 25 }
+                ]
+            },
+            {
+                quality: "Patience",
+                prompt: "When a line moves slow or a reply takes time, how patient are you?",
+                options: [
+                    { label: "Totally calm", pts: 100 },
+                    { label: "Patient enough", pts: 75 },
+                    { label: "A little restless", pts: 50 },
+                    { label: "Impatient", pts: 25 }
+                ]
+            },
+            {
+                quality: "Social Warmth",
+                prompt: "Talking with friends or teammates today, how warm is your vibe?",
+                options: [
+                    { label: "Upbeat & open", pts: 100 },
+                    { label: "Friendly", pts: 75 },
+                    { label: "Quiet", pts: 50 },
+                    { label: "Social battery low", pts: 25 }
+                ]
+            },
+            {
+                quality: "Self-Compassion",
+                prompt: "After losing, how do you talk to yourself?",
+                options: [
+                    { label: "Kind & fair", pts: 100 },
+                    { label: "Constructive", pts: 75 },
+                    { label: "Self-critical", pts: 50 },
+                    { label: "Harsh", pts: 25 }
+                ]
+            },
+            {
+                quality: "Evening Wind-Down",
+                prompt: "How do you relax in the evening?",
+                options: [
+                    { label: "Peaceful & unhurried", pts: 100 },
+                    { label: "Winding down", pts: 75 },
+                    { label: "Still buzzing", pts: 50 },
+                    { label: "Worn out", pts: 25 }
+                ]
+            },
+            {
+                quality: "Rest Readiness",
+                prompt: "When it is time to rest, how ready are you to let go for the night?",
+                options: [
+                    { label: "Light & settled", pts: 100 },
+                    { label: "Mostly ready", pts: 75 },
+                    { label: "Restless mind", pts: 50 },
+                    { label: "Exhausted", pts: 25 }
+                ]
+            }
+        ];
+
+        const QUALITIES = BASE_QUALITIES.map((q) => ({
+            ...q,
+            options: shuffleArray(q.options)
+        }));
+
+        // Start with null so no option is highlighted before the user taps one
+        const selectedOptionIndex = QUALITIES.map(() => null);
+        let currentQIndex = 0;
+        let receiptCount = 0;
+        let isDark = false;
+        let lastComputed = { totalOutOf800: 0, tierLabel: "", rows: [] };
+
+        const stepBadge = document.getElementById("stepBadge");
+        const situationPrompt = document.getElementById("situationPrompt");
+        const optionsGrid = document.getElementById("optionsGrid");
+        const prevQBtn = document.getElementById("prevQBtn");
+        const nextQBtn = document.getElementById("nextQBtn");
+        const printBtn = document.getElementById("printBtn");
+        const themeToggleBtn = document.getElementById("themeToggleBtn");
+        const receiptPaper = document.getElementById("receiptPaper");
+        const receiptMeta = document.getElementById("receiptMeta");
+        const hypeMessage = document.getElementById("hypeMessage");
+        const itemizedList = document.getElementById("itemizedList");
+        const totalOutOf800El = document.getElementById("totalOutOf800");
+        const saveImgBtn = document.getElementById("saveImgBtn");
+        const confettiLayer = document.getElementById("confettiLayer");
+
+        function getLifestyleTier(points) {
+            if (points <= 266) {
+                return "YOU NEED TO CHANGE YOUR LIFESTYLE";
+            }
+            if (points <= 532) {
+                return "AIM YOUR LIFESTYLE TO MAKE IT BEST";
+            }
+            return "VERY HEALTHY LIFESTYLE";
+        }
+
+        function spawnMicroConfetti(x, y) {
+            const palette = ["#15803d", "#374151", "#eab308", "#60a5fa"];
+            const cx = x || window.innerWidth * 0.5;
+            const cy = y || window.innerHeight * 0.8;
+
+            for (let i = 0; i < 14; i++) {
+                const el = document.createElement("span");
+                el.className = "confetti-piece";
+                const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.35;
+                const dist = 34 + Math.random() * 52;
+                el.style.left = `${cx}px`;
+                el.style.top = `${cy}px`;
+                el.style.backgroundColor = palette[i % palette.length];
+                el.style.setProperty("--dx", `${(Math.cos(angle) * dist).toFixed(1)}px`);
+                el.style.setProperty("--dy", `${(Math.sin(angle) * dist - 16).toFixed(1)}px`);
+                el.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 320)}deg`);
+                confettiLayer.appendChild(el);
+                setTimeout(() => el.remove(), 730);
+            }
+        }
+
+        function renderQuality(idx) {
+            const q = QUALITIES[idx];
+            stepBadge.textContent = `Quality ${idx + 1} / ${QUALITIES.length} • ${q.quality}`;
+            situationPrompt.textContent = q.prompt;
+
+            optionsGrid.innerHTML = "";
+            q.options.forEach((opt, optIdx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = `choice-pill ${selectedOptionIndex[idx] === optIdx ? "active" : ""}`;
+                btn.textContent = opt.label;
+                btn.addEventListener("click", (e) => {
+                    selectedOptionIndex[idx] = optIdx;
+                    renderQuality(idx);
+                    spawnMicroConfetti(e.clientX, e.clientY);
+                });
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function calculateReceiptData() {
+            const rows = QUALITIES.map((q, idx) => {
+                const chosenIdx = selectedOptionIndex[idx] !== null ? selectedOptionIndex[idx] : 0;
+                const chosen = q.options[chosenIdx];
+                return {
+                    quality: q.quality,
+                    label: chosen.label,
+                    pts: chosen.pts
+                };
+            });
+
+            // 8 qualities * max 100 pts = 800 max points
+            const totalOutOf800 = rows.reduce((acc, r) => acc + r.pts, 0);
+            const tierLabel = getLifestyleTier(totalOutOf800);
+
+            return { totalOutOf800, tierLabel, rows };
+        }
+
+        function printReceipt(clientX, clientY) {
+            receiptCount += 1;
+            const data = calculateReceiptData();
+            lastComputed = data;
+
+            const num = String(receiptCount).padStart(3, "0");
+            receiptMeta.textContent = `NO. ${num} • SCORE OUT OF 800`;
+            hypeMessage.textContent = data.tierLabel;
+
+            itemizedList.innerHTML = data.rows
+                .map(
+                    (r) => `
+                    <div class="item-row">
+                        <span>* ${r.quality}: ${r.label}</span>
+                        <span class="item-price">+${r.pts} PTS</span>
+                    </div>
+                `
+                )
+                .join("");
+
+            totalOutOf800El.textContent = `${data.totalOutOf800} / 800`;
+            spawnMicroConfetti(clientX, clientY);
+
+            receiptPaper.classList.remove("printed", "printing-flash");
+            void receiptPaper.offsetWidth;
+            requestAnimationFrame(() => {
+                receiptPaper.classList.add("printed", "printing-flash");
+            });
+        }
+
+        themeToggleBtn.addEventListener("click", (e) => {
+            isDark = !isDark;
+            document.body.classList.toggle("dark-mode", isDark);
+            themeToggleBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+            spawnMicroConfetti(e.clientX, e.clientY);
+        });
+
+        prevQBtn.addEventListener("click", (e) => {
+            currentQIndex = (currentQIndex - 1 + QUALITIES.length) % QUALITIES.length;
+            renderQuality(currentQIndex);
+            spawnMicroConfetti(e.clientX, e.clientY);
+        });
+
+        nextQBtn.addEventListener("click", (e) => {
+            currentQIndex = (currentQIndex + 1) % QUALITIES.length;
+            renderQuality(currentQIndex);
+            spawnMicroConfetti(e.clientX, e.clientY);
+        });
+
+        printBtn.addEventListener("click", (e) => {
+            printReceipt(e.clientX, e.clientY);
+        });
+
+        saveImgBtn.addEventListener("click", (e) => {
+            spawnMicroConfetti(e.clientX, e.clientY);
+            exportReceiptPNG();
+        });
+
+        function exportReceiptPNG() {
+            const data = lastComputed.rows.length ? lastComputed : calculateReceiptData();
+            const w = 620;
+            const h = 860;
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = isDark ? "#132238" : "#dceeff";
+            ctx.fillRect(0, 0, w, h);
+
+            const px = 56;
+            const py = 40;
+            const pw = w - px * 2;
+            const ph = h - 98;
+            const paperFill = isDark ? "#18202c" : "#fcfdff";
+            const textFill = isDark ? "#f3f4f6" : "#1f2937";
+            const greenFill = isDark ? "#4ade80" : "#15803d";
+
+            ctx.fillStyle = paperFill;
+            ctx.fillRect(px, py, pw, ph);
+
+            const toothW = 20;
+            for (let x = px; x < px + pw; x += toothW) {
+                ctx.beginPath();
+                ctx.moveTo(x, py + ph);
+                ctx.lineTo(x + toothW / 2, py + ph + 14);
+                ctx.lineTo(x + toothW, py + ph);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.fillStyle = greenFill;
+            ctx.textAlign = "center";
+            ctx.font = "bold 26px 'Space Mono', monospace";
+            ctx.fillText("★ ★ ★ ★ ★", w / 2, py + 52);
+
+            ctx.fillStyle = textFill;
+            ctx.font = "bold 25px 'Space Mono', monospace";
+            ctx.fillText("THE HYPE RECEIPT", w / 2, py + 88);
+
+            ctx.font = "15px 'Space Mono', monospace";
+            ctx.fillStyle = isDark ? "#9ca3af" : "#4b5563";
+            ctx.fillText(receiptMeta.textContent, w / 2, py + 116);
+
+            let y = py + 156;
+            ctx.textAlign = "left";
+            ctx.font = "bold 16px 'Space Mono', monospace";
+            ctx.fillStyle = greenFill;
+            ctx.fillText(data.tierLabel, px + 24, y);
+            y += 40;
+
+            data.rows.forEach((r) => {
+                ctx.font = "15px 'Space Mono', monospace";
+                ctx.fillStyle = textFill;
+                ctx.fillText(`* ${r.quality}: ${r.label}`, px + 24, y);
+                ctx.fillStyle = greenFill;
+                ctx.textAlign = "right";
+                ctx.fillText(`+${r.pts} PTS`, px + pw - 24, y);
+                ctx.textAlign = "left";
+                y += 34;
+            });
+
+            y += 16;
+            ctx.font = "bold 22px 'Space Mono', monospace";
+            ctx.fillStyle = textFill;
+            ctx.fillText("TOTAL POINTS", px + 24, y);
+            ctx.textAlign = "right";
+            ctx.fillText(`${data.totalOutOf800} / 800`, px + pw - 24, y);
+            ctx.textAlign = "left";
+
+            y += 32;
+            ctx.font = "bold 16px 'Space Mono', monospace";
+            ctx.fillStyle = greenFill;
+            ctx.fillText("VERDICT: 100% WORTH IT", px + 24, y);
+
+            const link = document.createElement("a");
+            link.download = `hype-receipt-${data.totalOutOf800}-of-800.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }
+
+        renderQuality(0);
+    </script>
+</body>
+</html>

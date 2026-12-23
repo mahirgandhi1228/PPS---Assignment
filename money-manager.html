@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMoney</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #090d16;
+      --black-2: #111827;
+      --white: #ffffff;
+      --blue: #2563eb;
+      --blue-bright: #3b82f6;
+      --green: #16a34a;
+      --green-bright: #22c55e;
+      --yellow: #facc15;
+      --orange: #f97316;
+      --radius: 18px;
+      --shadow: 0 16px 36px rgba(9, 13, 22, 0.38);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Nunito", "Segoe UI", system-ui, sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.28), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(249, 115, 22, 0.22), transparent 42%),
+        linear-gradient(160deg, var(--black), var(--black-2));
+      min-height: 100vh;
+      line-height: 1.55;
+      letter-spacing: -0.01em;
+      padding-bottom: 92px;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.32); }
+      50% { box-shadow: 0 0 22px 3px rgba(59, 130, 246, 0.28); }
+    }
+
+    header.hero {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 12px;
+      animation: fadeSlideUp 0.45s ease both;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-family: "Nunito", sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      background: linear-gradient(150deg, var(--orange), var(--black));
+      color: var(--white);
+      animation: pulseGlow 5s infinite ease-in-out;
+    }
+
+    h1, h2 {
+      font-family: "Nunito", "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+    }
+
+    h1 { margin: 0; font-size: 1.4rem; color: var(--white); }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--orange);
+      opacity: 0.94;
+      font-size: 0.95rem;
+      font-weight: 1000;
+    }
+
+    .mahir-letter {
+      display: inline-block;
+      padding: 0 6px;
+      margin-right: 1px;
+      border-radius: 4px;
+      background: var(--black);
+      color: var(--orange);
+      font-weight: 900;
+    }
+
+    .nudge-pill {
+      background: linear-gradient(160deg, var(--black), var(--blue));;
+      border: 1.5px solid var(--yellow);
+      color: var(--white);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: transform 0.2s ease;
+    }
+    .nudge-pill:hover { transform: translateY(-1px); }
+
+    nav.tabs {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(9, 13, 22, 0.92);
+      border-bottom: 2px solid var(--blue);
+    }
+
+    .tabs-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      gap: 7px;
+      padding: 10px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-inner::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--blue-bright);
+      background: var(--black);
+      color: var(--white);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-family: "Nunito", sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { border-color: var(--yellow); transform: translateY(-1px); }
+    .tab-btn.active {
+      color: var(--black);
+      background: var(--yellow);
+      border-color: var(--yellow);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeSlideUp 0.28s ease both; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--black-2);
+      border: 1.5px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .card:hover { border-color: var(--yellow); }
+
+    .card h2 { margin: 0 0 6px; font-size: 1.12rem; color: var(--yellow); }
+    .hint { margin: 0 0 14px; color: var(--white); opacity: 0.85; font-size: 0.88rem; }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    input, select {
+      width: 100%;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 16px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--blue-bright);
+      background: var(--black);
+      color: var(--white);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, select:focus {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.22);
+    }
+
+    .age-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--black);
+      border: 1.5px solid var(--green-bright);
+      color: var(--white);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-family: "Nunito", sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+    .age-badge.parent-mode {
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-family: "Nunito", sans-serif;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--black);
+      background: var(--green-bright);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn.secondary {
+      background: var(--blue);
+      color: var(--white);
+      border: 1.5px solid var(--blue-bright);
+    }
+    .btn.danger {
+      background: var(--orange);
+      color: var(--black);
+      border: 1.5px solid var(--yellow);
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .kpi {
+      background: var(--black);
+      border: 1.5px solid var(--blue);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .kpi .k-label { font-size: 0.78rem; color: var(--white); opacity: 0.85; }
+    .kpi .k-val { font-family: "Nunito", sans-serif; font-size: 1.2rem; font-weight: 800; margin-top: 4px; color: var(--white); }
+
+    .good { color: var(--green-bright) !important; }
+    .warn { color: var(--yellow) !important; }
+    .bad { color: var(--orange) !important; }
+
+    .banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      border: 1.5px solid var(--blue-bright);
+      background: var(--black);
+      color: var(--white);
+    }
+
+    .list-item {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 0.8fr 0.9fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .list-item-2 {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-preview-wrap {
+      margin-top: 14px;
+      background: var(--black);
+      border: 2px dashed var(--yellow);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    canvas#splitCardCanvas {
+      width: 100%;
+      max-width: 560px;
+      border-radius: 14px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--black);
+      color: var(--yellow);
+      border: 2px solid var(--green-bright);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer.site-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--black);
+      border-top: 2px solid var(--yellow);
+      padding: 12px 16px;
+      text-align: center;
+      font-family: "Nunito", sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--yellow);
+      z-index: 30;
+    }
+
+    @media (max-width: 640px) {
+      .list-item { grid-template-columns: 1fr 1fr; }
+      .list-item-2 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <div class="brand-badge">₹</div>
+        <div>
+          <h1>SmartMoney</h1>
+          <p class="subtitle">
+            <span class="mahir-letter">M</span>oney-
+             <span class="mahir-letter">A</span>lways-
+             <span class="mahir-letter">H</span>elps-
+             <span class="mahir-letter">I</span>f-
+             <span class="mahir-letter">R</span>espected
+          </p>
+        </div>
+      </div>
+      <div class="nudge-pill" id="liveNudge">Daily Limit: ₹0</div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Calculators">
+    <div class="tabs-inner">
+      <button class="tab-btn active" data-tab="budget">1. Budget</button>
+      <button class="tab-btn" data-tab="shop">2. Shop Smart</button>
+      <button class="tab-btn" data-tab="split">3. Split Bill</button>
+      <button class="tab-btn" data-tab="day">4. Day Plan</button>
+      <button class="tab-btn" data-tab="reality">5. Money Facts</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- TAB 1: BUDGET -->
+    <section id="tab-budget" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>My Money &amp; Savings</h2>
+          <p class="hint">Enter your age. Ages 0–28 open the Student view; ages 29–80 open the Parent / Earner view automatically.</p>
+
+          <div class="row">
+            <label>
+              Your Age (0–80)
+              <input id="userAgeInput" type="number" inputmode="numeric" min="0" max="80" placeholder="e.g. 19 or 42" />
+            </label>
+          </div>
+
+          <div class="age-badge" id="ageModeBadge">Auto Mode: Student (Age 0–28)</div>
+
+          <div class="row">
+            <label id="incomePeriodWrap">
+              How do you get paid?
+              <select id="incomePeriod">
+                <option value="monthly">Every Month</option>
+                <option value="yearly">Every Year</option>
+              </select>
+            </label>
+            <label>
+              <span id="incomeLabel">Pocket Money (₹)</span>
+              <input id="incomeInput" type="number" inputmode="decimal" min="0" placeholder="0" />
+            </label>
+          </div>
+
+          <div class="row" id="fixedBillsWrap" style="display:none;">
+            <label>
+              Monthly Bills (Rent, EMI, Fees ₹)
+              <input id="fixedBillsInput" type="number" inputmode="decimal" min="0" placeholder="0" />
+            </label>
+          </div>
+
+          <label>
+            How much do you want to save? <strong id="savingsPctLabel" class="warn">0%</strong>
+            <input id="savingsSlider" type="range" min="0" max="70" value="0" />
+          </label>
+
+          <div class="btn-row">
+            <button type="button" class="btn secondary" id="preset503020">Set 20% Savings</button>
+            <button type="button" class="btn secondary" id="syncDayBtn">Send to Day Plan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>How Much You Can Spend</h2>
+          <p class="hint">See your safe limit for today, this week, and this month.</p>
+          <div class="kpis">
+            <div class="kpi"><div class="k-label">Safe Per Day</div><div class="k-val good" id="kpiDaily">₹0</div></div>
+            <div class="kpi"><div class="k-label">Safe Per Week</div><div class="k-val" id="kpiWeekly">₹0</div></div>
+            <div class="kpi"><div class="k-label">Saved / Month 👍</div><div class="k-val warn" id="kpiSavings">₹0</div></div>
+            <div class="kpi"><div class="k-label">Spend / Month 👎</div><div class="k-val" id="kpiSpendable">₹0</div></div>
+          </div>
+          <div class="banner" id="budgetCoach">Enter your age and money to see your safe daily limit.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SHOP SMART -->
+    <section id="tab-shop" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Discount &amp; Tax Check</h2>
+          <p class="hint">Check the real final price after store discounts, extra coupons, and GST.</p>
+          <div class="row">
+            <label>Original Price (₹)<input id="discPrice" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>First Discount %<input id="discMain" type="number" inputmode="decimal" min="0" max="100" placeholder="0" /></label>
+          </div>
+          <div class="row">
+            <label>Extra Coupon %<input id="discCoupon" type="number" inputmode="decimal" min="0" max="100" placeholder="0" /></label>
+            <label>Tax / GST %<input id="discTax" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+          </div>
+          <div class="kpis">
+            <div class="kpi"><div class="k-label">Final Price</div><div class="k-val good" id="discFinal">₹0</div></div>
+            <div class="kpi"><div class="k-label">Money Saved</div><div class="k-val warn" id="discSaved">₹0</div></div>
+            <div class="kpi"><div class="k-label">Total Off</div><div class="k-val" id="discEff">0%</div></div>
+          </div>
+          <div class="banner" id="discNote">Enter a price to check discounts.</div>
+        </div>
+
+        <div class="card">
+          <h2>Which Pack Is Cheaper?</h2>
+          <p class="hint">Compare a small pack and a big pack (grams or ml) to see which gives the better deal.</p>
+          <div class="row">
+            <label>Pack A Size (g or ml)<input id="packAW" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>Pack A Price (₹)<input id="packAP" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+          </div>
+          <div class="row">
+            <label>Pack B Size (g or ml)<input id="packBW" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>Pack B Price (₹)<input id="packBP" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+          </div>
+          <div class="banner" id="packResult">Enter pack sizes and prices to compare.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SPLIT BILL -->
+    <section id="tab-split" class="panel">
+      <div class="card">
+        <h2>Split Bill &amp; Share Card</h2>
+        <p class="hint">Split cab rides (half, 3/4, full, or custom km) or flat rent (room space / sq ft). Download a photo card to send to friends.</p>
+
+        <div class="row">
+          <label>Total Bill / Rent (₹)<input id="splitTotal" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+          <label>
+            How to split?
+            <select id="splitMode">
+              <option value="normalized">Share Full Bill Between Everyone</option>
+              <option value="unnormalized">Pay Only For Your Share</option>
+            </select>
+          </label>
+          <label>Card Title<input id="splitTitle" type="text" placeholder="e.g. Cab Ride or Flat Rent" /></label>
+        </div>
+
+        <div id="splitPeopleList"></div>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" id="addPersonBtn">+ Add Person</button>
+          <button type="button" class="btn" id="downloadCardBtn">Download Photo Card</button>
+          <button type="button" class="btn secondary" id="copySplitBtn">Copy for WhatsApp</button>
+        </div>
+
+        <div class="grid-2" style="margin-top:14px;">
+          <div class="banner" id="splitSharesBox">Add people and a total bill to see shares.</div>
+          <div class="banner" id="upiSolverBox">Fewest UPI payments will appear here.</div>
+        </div>
+
+        <div class="card-preview-wrap">
+          <canvas id="splitCardCanvas" width="900" height="540"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DAY PLAN -->
+    <section id="tab-day" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Plan Your Day Out</h2>
+          <p class="hint">List what you want to buy for a trip, party, or outing and see if it fits your budget.</p>
+          <div class="row">
+            <label>Money You Have Today (₹)<input id="dayCash" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>Monthly Salary / Pocket (₹)<input id="daySalary" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+          </div>
+          <div id="dayItemsList"></div>
+          <div class="btn-row">
+            <button type="button" class="btn secondary" id="addDayItemBtn">+ Add Item</button>
+            <button type="button" class="btn secondary" id="copyDayBtn">Copy List</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Days to Catch Up</h2>
+          <div class="kpis">
+            <div class="kpi"><div class="k-label">Total Cost</div><div class="k-val" id="dayTotal">₹0</div></div>
+            <div class="kpi"><div class="k-label">Left Over</div><div class="k-val" id="dayBalance">₹0</div></div>
+            <div class="kpi"><div class="k-label">No-Spend Days</div><div class="k-val warn" id="recZero">0</div></div>
+            <div class="kpi"><div class="k-label">Half-Spend Days</div><div class="k-val" id="recHalf">0</div></div>
+          </div>
+          <div class="banner" id="dayCoach">Add items to see how many days to spend less.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MONEY FACTS -->
+    <section id="tab-reality" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>How Price Rise Shrinks Money</h2>
+          <p class="hint">See what your future money will actually be worth after prices go up.</p>
+          <div class="row">
+            <label>Amount (₹)<input id="infFV" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>Years<input id="infYears" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>Price Rise % / yr<input id="infRate" type="number" inputmode="decimal" step="0.1" placeholder="0" /></label>
+            <label>Bank Interest % / yr<input id="infNom" type="number" inputmode="decimal" step="0.1" placeholder="0" /></label>
+          </div>
+          <div class="banner" id="infResult">Enter values to calculate.</div>
+        </div>
+
+        <div class="card">
+          <h2>Monthly Saving Growth (SIP)</h2>
+          <div class="row">
+            <label>Save Every Month (₹)<input id="sipPMT" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>Yearly Return %<input id="sipRate" type="number" inputmode="decimal" step="0.1" placeholder="0" /></label>
+            <label>Years<input id="sipYears" type="number" inputmode="decimal" min="0" max="45" placeholder="0" /></label>
+          </div>
+          <div class="banner" id="sipResult">Enter values to calculate.</div>
+        </div>
+
+        <div class="card">
+          <h2>Find Price Without GST</h2>
+          <div class="row">
+            <label>Final Bill / MRP (₹)<input id="gstTotal" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>
+              GST Rate %
+              <select id="gstRate">
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18">18%</option>
+                <option value="28">28%</option>
+              </select>
+            </label>
+          </div>
+          <div class="banner" id="gstResult">Enter a bill amount to check GST.</div>
+        </div>
+
+        <div class="card">
+          <h2>Fuel Split &amp; "Is It Worth It?"</h2>
+          <div class="row">
+            <label>Distance (km)<input id="fuelKm" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>Mileage (km/L)<input id="fuelMil" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>Fuel ₹/L<input id="fuelPrice" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+            <label>People<input id="fuelPeople" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+          </div>
+          <div class="row">
+            <label>Item You Want to Buy (₹)<input id="impPrice" type="number" inputmode="decimal" min="0" placeholder="0" /></label>
+          </div>
+          <div class="banner" id="fuelImpResult">Enter trip or item values to check.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copied!</div>
+  <footer class="site-footer">#mahirgandhi</footer>
+
+  <script>
+    const STORAGE_KEY = "smartmoney_state_v2";
+    const fmtINR = (n) => "₹" + Math.round(Number.isFinite(n) ? n : 0).toLocaleString("en-IN");
+
+    const defaultState = {
+      tab: "budget",
+      age: "",
+      incomePeriod: "monthly",
+      income: "",
+      fixedBills: "",
+      savingsPct: 0,
+      discPrice: "",
+      discMain: "",
+      discCoupon: "",
+      discTax: "",
+      packAW: "", packAP: "",
+      packBW: "", packBP: "",
+      splitTotal: "",
+      splitMode: "normalized",
+      splitTitle: "",
+      people: [
+        { name: "", preset: "1", customWeight: "", paid: "" },
+        { name: "", preset: "1", customWeight: "", paid: "" }
+      ],
+      dayCash: "",
+      daySalary: "",
+      dayItems: [],
+      infFV: "", infYears: "", infRate: "", infNom: "",
+      sipPMT: "", sipRate: "", sipYears: "",
+      gstTotal: "", gstRate: 18,
+      fuelKm: "", fuelMil: "", fuelPrice: "", fuelPeople: "",
+      impPrice: ""
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    const num = (v) => {
+      const n = parseFloat(v);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    };
+
+    function getModeFromAge() {
+      const raw = state.age;
+      if (raw === "" || raw === null || raw === undefined) return "student";
+      const age = Math.min(80, Math.max(0, parseFloat(raw) || 0));
+      return age >= 29 ? "parent" : "student";
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.tab = btn.dataset.tab;
+        syncTabs();
+        saveState();
+      });
+    });
+
+    function syncTabs() {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + state.tab));
+      if (state.tab === "split") calcSplit();
+    }
+
+    const bindInput = (id, key, isNumber = true) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = state[key] ?? "";
+      el.addEventListener("input", () => {
+        state[key] = isNumber ? (el.value === "" ? "" : Math.max(0, parseFloat(el.value) || 0)) : el.value;
+        saveState();
+        calcAll();
+      });
+    };
+
+    function getBudgetMetrics() {
+      const mode = getModeFromAge();
+      const inc = num(state.income);
+      const monthlyIncome = state.incomePeriod === "yearly" ? inc / 12 : inc;
+      const fixed = mode === "parent" ? num(state.fixedBills) : 0;
+      const afterBills = Math.max(0, monthlyIncome - fixed);
+      const savings = afterBills * (num(state.savingsPct) / 100);
+      const spendable = Math.max(0, afterBills - savings);
+      const weekly = (spendable * 12) / 52;
+      const daily = (spendable * 12) / 365;
+      return { mode, monthlyIncome, fixed, afterBills, savings, spendable, weekly, daily };
+    }
+
+    function calcBudget() {
+      const mode = getModeFromAge();
+      const isParent = mode === "parent";
+      const badge = document.getElementById("ageModeBadge");
+      badge.textContent = isParent
+        ? "Auto Mode: Parent / Earner (Age 29–80)"
+        : "Auto Mode: Student (Age 0–28)";
+      badge.classList.toggle("parent-mode", isParent);
+
+      document.getElementById("fixedBillsWrap").style.display = isParent ? "grid" : "none";
+      document.getElementById("incomeLabel").textContent = isParent ? "Salary (₹)" : "Pocket Money (₹)";
+      document.getElementById("savingsPctLabel").textContent = num(state.savingsPct) + "%";
+
+      const m = getBudgetMetrics();
+      document.getElementById("kpiDaily").textContent = fmtINR(m.daily);
+      document.getElementById("kpiWeekly").textContent = fmtINR(m.weekly);
+      document.getElementById("kpiSavings").textContent = fmtINR(m.savings);
+      document.getElementById("kpiSpendable").textContent = fmtINR(m.spendable);
+      document.getElementById("budgetCoach").innerHTML =
+        `In <strong>${isParent ? "Parent / Earner" : "Student"} Mode</strong>, you can safely spend <strong class="good">${fmtINR(m.daily)} a day</strong> and save <strong class="warn">${fmtINR(m.savings)} a month</strong>.`;
+      document.getElementById("liveNudge").textContent = `Daily Limit: ${fmtINR(m.daily)}`;
+    }
+
+    function calcShop() {
+      const P = num(state.discPrice);
+      const D = Math.min(100, num(state.discMain));
+      const C = Math.min(100, num(state.discCoupon));
+      const T = num(state.discTax);
+
+      let p2 = P * (1 - D / 100) * (1 - C / 100);
+      let note = "Both discounts are applied one after the other.";
+      if (D >= 100 || C >= 100) {
+        p2 = 0;
+        note = "100% off applied: The item is free (₹0). Double-check the offer rules at the store.";
+      }
+      const finalPrice = p2 * (1 + T / 100);
+      const saved = Math.max(0, P - p2);
+      const eff = P > 0 ? ((P - p2) / P) * 100 : 0;
+
+      document.getElementById("discFinal").textContent = fmtINR(finalPrice);
+      document.getElementById("discSaved").textContent = fmtINR(saved);
+      document.getElementById("discEff").textContent = eff.toFixed(1) + "%";
+      document.getElementById("discNote").textContent = P > 0 ? note : "Enter a price to check discounts.";
+
+      const wA = num(state.packAW);
+      const wB = num(state.packBW);
+      const pA = num(state.packAP);
+      const pB = num(state.packBP);
+      if (wA <= 0 || wB <= 0) {
+        document.getElementById("packResult").textContent = "Enter pack sizes and prices to compare.";
+        return;
+      }
+      const rateA = (pA / wA) * 100;
+      const rateB = (pB / wB) * 100;
+
+      if (Math.abs(rateA - rateB) < 0.01) {
+        document.getElementById("packResult").innerHTML =
+          `<strong class="warn">Both packs cost the same!</strong><br/>Pack A: ₹${rateA.toFixed(2)} per 100g/ml &nbsp;|&nbsp; Pack B: ₹${rateB.toFixed(2)} per 100g/ml`;
+        return;
+      }
+
+      const winner = rateA < rateB ? "Pack A" : "Pack B";
+      const diffPct = (Math.abs(rateA - rateB) / Math.max(rateA, rateB)) * 100;
+      document.getElementById("packResult").innerHTML =
+        `<strong class="good">${winner} is cheaper</strong> (${diffPct.toFixed(1)}% better deal).<br/>` +
+        `Pack A: ₹${rateA.toFixed(2)} per 100g/ml &nbsp;|&nbsp; Pack B: ₹${rateB.toFixed(2)} per 100g/ml`;
+    }
+
+    function getPersonWeight(p) {
+      if (p.preset === "custom") return Math.max(0, num(p.customWeight));
+      return Math.max(0, parseFloat(p.preset) || 1);
+    }
+
+    function renderPeople() {
+      const wrap = document.getElementById("splitPeopleList");
+      wrap.innerHTML = "";
+      state.people.forEach((p, i) => {
+        const isCustom = p.preset === "custom";
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `
+          <input type="text" value="${p.name || ""}" placeholder="Person ${i + 1} name" data-i="${i}" data-f="name" />
+          <select data-i="${i}" data-f="preset">
+            <option value="0.5" ${p.preset === "0.5" ? "selected" : ""}>Half (0.5x)</option>
+            <option value="0.75" ${p.preset === "0.75" ? "selected" : ""}>3/4 (0.75x)</option>
+            <option value="1" ${p.preset === "1" ? "selected" : ""}>Full (1x)</option>
+            <option value="1.5" ${p.preset === "1.5" ? "selected" : ""}>Bigger (1.5x)</option>
+            <option value="custom" ${isCustom ? "selected" : ""}>Custom km / sq ft</option>
+          </select>
+          <input type="number" inputmode="decimal" min="0" value="${p.customWeight ?? ""}" placeholder="km / space" data-i="${i}" data-f="customWeight" style="${isCustom ? "" : "opacity:0.45;"}" />
+          <input type="number" inputmode="decimal" min="0" value="${p.paid ?? ""}" placeholder="Paid ₹" data-i="${i}" data-f="paid" />
+          <button type="button" class="btn danger" data-del="${i}">✕</button>
+        `;
+        wrap.appendChild(div);
+      });
+
+      wrap.querySelectorAll("input, select").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const i = +inp.dataset.i;
+          const f = inp.dataset.f;
+          if (f === "name" || f === "preset") {
+            state.people[i][f] = inp.value;
+          } else {
+            state.people[i][f] = inp.value === "" ? "" : Math.max(0, parseFloat(inp.value) || 0);
+          }
+          saveState();
+          if (f === "preset") renderPeople();
+          calcSplit();
+        });
+      });
+
+      wrap.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.people.length <= 2) return showToast("Keep at least 2 people");
+          state.people.splice(+btn.dataset.del, 1);
+          saveState();
+          renderPeople();
+          calcSplit();
+        });
+      });
+    }
+
+    function solveUPI(balances) {
+      const debtors = balances.filter((x) => x.net < -0.5).map((x) => ({ ...x, amt: -x.net })).sort((a, b) => b.amt - a.amt);
+      const creditors = balances.filter((x) => x.net > 0.5).map((x) => ({ ...x, amt: x.net })).sort((a, b) => b.amt - a.amt);
+      const tx = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amt, creditors[j].amt);
+        tx.push({ from: debtors[i].name, to: creditors[j].name, amt: Math.round(pay) });
+        debtors[i].amt -= pay;
+        creditors[j].amt -= pay;
+        if (debtors[i].amt < 0.5) i++;
+        if (creditors[j].amt < 0.5) j++;
+      }
+      return tx;
+    }
+
+    function calcSplit() {
+      const total = num(state.splitTotal);
+      const weights = state.people.map((p, idx) => ({
+        name: (p.name || "").trim() || `Person ${idx + 1}`,
+        weight: getPersonWeight(p),
+        paid: num(p.paid)
+      }));
+      const sumW = weights.reduce((a, b) => a + b.weight, 0) || 1;
+      const denom = state.splitMode === "normalized" ? sumW : Math.max(sumW, weights.length);
+
+      const shares = weights.map((p) => {
+        const share = total * (p.weight / denom);
+        return { ...p, share, net: p.paid - share };
+      });
+
+      const allocated = shares.reduce((a, b) => a + b.share, 0);
+      const leftover = Math.max(0, total - allocated);
+      const tx = solveUPI(shares);
+
+      document.getElementById("splitSharesBox").innerHTML =
+        `<strong class="warn">Each Person's Share:</strong><br/>` +
+        shares.map((s) => `${s.name} (${s.weight}): <strong class="good">${fmtINR(s.share)}</strong>`).join("<br/>") +
+        (state.splitMode === "unnormalized" ? `<br/><span class="bad">Amount not yet split: ${fmtINR(leftover)}</span>` : "");
+
+      document.getElementById("upiSolverBox").innerHTML =
+        `<strong class="warn">Fewest UPI Payments (${tx.length}):</strong><br/>` +
+        (tx.length ? tx.map((t) => `${t.from} pays ${t.to}: <strong class="good">${fmtINR(t.amt)}</strong>`).join("<br/>") : "Everyone is even!");
+
+      drawSplitCard(shares, tx);
+      return { shares, tx };
+    }
+
+    function drawSplitCard(shares, tx) {
+      const canvas = document.getElementById("splitCardCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#090d16");
+      grad.addColorStop(1, "#2563eb");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, w - 40, h - 40);
+
+      const mahir = [
+        ["M", "oney"], ["A", "lways"], ["H", "elps"], ["I", "f"], ["R", "espected"]
+      ];
+      let mx = 48;
+      ctx.font = "800 18px Nunito, sans-serif";
+      mahir.forEach(([ch, rest]) => {
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(mx, 44, 28, 28);
+        ctx.fillStyle = "#090d16";
+        ctx.fillText(ch, mx + 6, 65);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(rest, mx + 31, 65);
+        mx += 34 + ctx.measureText(rest).width + 10;
+      });
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 34px Nunito, sans-serif";
+      ctx.fillText((state.splitTitle || "").trim() || "Split Bill", 48, 118);
+
+      ctx.fillStyle = "#f97316";
+      ctx.font = "800 24px Nunito, sans-serif";
+      ctx.fillText(`Total: ${fmtINR(state.splitTotal)}`, w - 245, 118);
+
+      let y = 178;
+      shares.slice(0, 6).forEach((s) => {
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(48, y - 34, w - 96, 52);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 24px Nunito, sans-serif";
+        ctx.fillText(`${s.name}  (${s.weight})`, 68, y);
+        ctx.fillStyle = "#22c55e";
+        ctx.fillText(fmtINR(s.share), w - 210, y);
+        y += 62;
+      });
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 18px Nunito, sans-serif";
+      const settleText = tx.length ? "Pay: " + tx.map((t) => `${t.from}→${t.to} ${fmtINR(t.amt)}`).join(" | ") : "All settled!";
+      ctx.fillText(settleText.slice(0, 82), 48, h - 54);
+
+      ctx.fillStyle = "#facc15";
+      ctx.font = "800 18px Nunito, sans-serif";
+      ctx.fillText("#mahirgandhi", w - 185, h - 54);
+    }
+
+    function renderDayItems() {
+      const wrap = document.getElementById("dayItemsList");
+      wrap.innerHTML = "";
+      state.dayItems.forEach((it, i) => {
+        const div = document.createElement("div");
+        div.className = "list-item-2";
+        div.innerHTML = `
+          <input type="text" value="${it.name || ""}" placeholder="Item name" data-i="${i}" data-f="name" />
+          <input type="number" inputmode="decimal" min="0" value="${it.price ?? ""}" placeholder="Price ₹" data-i="${i}" data-f="price" />
+          <button type="button" class="btn danger" data-del="${i}">✕</button>
+        `;
+        wrap.appendChild(div);
+      });
+      wrap.querySelectorAll("input").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const i = +inp.dataset.i;
+          const f = inp.dataset.f;
+          state.dayItems[i][f] = f === "name" ? inp.value : (inp.value === "" ? "" : Math.max(0, parseFloat(inp.value) || 0));
+          saveState();
+          calcDay();
+        });
+      });
+      wrap.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.dayItems.splice(+btn.dataset.del, 1);
+          saveState();
+          renderDayItems();
+          calcDay();
+        });
+      });
+    }
+
+    function calcDay() {
+      const total = state.dayItems.reduce((a, b) => a + num(b.price), 0);
+      const cash = num(state.dayCash);
+      const bal = cash - total;
+      const salary = num(state.daySalary);
+      const dailyLimit = Math.max(1, (salary * (1 - num(state.savingsPct) / 100) * 12) / 365);
+      const over = Math.max(0, total - dailyLimit);
+      const zeroDays = salary > 0 && over > 0 ? Math.ceil(over / dailyLimit) : 0;
+      const halfDays = salary > 0 && over > 0 ? Math.ceil(over / (0.5 * dailyLimit)) : 0;
+
+      document.getElementById("dayTotal").textContent = fmtINR(total);
+      const balEl = document.getElementById("dayBalance");
+      balEl.textContent = (bal >= 0 ? "+" : "-") + fmtINR(Math.abs(bal));
+      balEl.className = "k-val " + (bal >= 0 ? "good" : "bad");
+
+      document.getElementById("recZero").textContent = zeroDays;
+      document.getElementById("recHalf").textContent = halfDays;
+      document.getElementById("dayCoach").innerHTML = salary <= 0
+        ? "Enter your monthly salary or pocket money to check recovery days."
+        : over > 0
+          ? `You went over your daily limit (${fmtINR(dailyLimit)}) by <strong class="bad">${fmtINR(over)}</strong>. Try <strong class="warn">${zeroDays}</strong> no-spend days or <strong>${halfDays}</strong> half-spend days.`
+          : `Within your daily limit (${fmtINR(dailyLimit)}). Extra saved today: <strong class="good">${fmtINR(dailyLimit - total)}</strong>.`;
+    }
+
+    function calcReality() {
+      const fv = num(state.infFV);
+      const t = num(state.infYears);
+      const i = num(state.infRate) / 100;
+      const nom = num(state.infNom) / 100;
+      if (fv > 0 && t > 0) {
+        const realRate = ((1 + nom) / (1 + i) - 1) * 100;
+        const realVal = fv / Math.pow(1 + i, t);
+        document.getElementById("infResult").innerHTML =
+          `${fmtINR(fv)} after ${t} years will feel like <strong class="warn">${fmtINR(realVal)}</strong> today.<br/>Real yearly growth: <strong>${realRate.toFixed(2)}%</strong>`;
+      } else {
+        document.getElementById("infResult").textContent = "Enter values to calculate.";
+      }
+
+      const pmt = num(state.sipPMT);
+      const sipRate = num(state.sipRate);
+      const sipYrs = num(state.sipYears);
+      if (pmt > 0 && sipYrs > 0) {
+        const sipFV = (mPmt, annualPct, yrs) => {
+          const r = (annualPct / 100) / 12;
+          const n = yrs * 12;
+          if (r === 0) return mPmt * n;
+          return mPmt * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
+        };
+        const fvNow = sipFV(pmt, sipRate, sipYrs);
+        const fvDelayed = sipFV(pmt, sipRate, Math.max(0, sipYrs - 5));
+        document.getElementById("sipResult").innerHTML =
+          `Total saved after ${sipYrs} yrs: <strong class="good">${fmtINR(fvNow)}</strong><br/>Waiting 5 years costs you: <strong class="bad">${fmtINR(Math.max(0, fvNow - fvDelayed))}</strong>`;
+      } else {
+        document.getElementById("sipResult").textContent = "Enter values to calculate.";
+      }
+
+      const gstT = num(state.gstTotal);
+      if (gstT > 0) {
+        const base = gstT / (1 + num(state.gstRate) / 100);
+        document.getElementById("gstResult").innerHTML = `Price before GST: <strong class="good">${fmtINR(base)}</strong> • GST paid: <strong class="warn">${fmtINR(gstT - base)}</strong>`;
+      } else {
+        document.getElementById("gstResult").textContent = "Enter a bill amount to check GST.";
+      }
+
+      const km = num(state.fuelKm);
+      const mil = num(state.fuelMil);
+      const fp = num(state.fuelPrice);
+      const ppl = num(state.fuelPeople);
+      const imp = num(state.impPrice);
+      const m = getBudgetMetrics();
+      const lines = [];
+      if (km > 0 && mil > 0 && fp > 0) {
+        const fuelCost = (km / mil) * fp;
+        const perHead = ppl > 0 ? fuelCost / ppl : fuelCost;
+        lines.push(`Total fuel: <strong>${fmtINR(fuelCost)}</strong> (${fmtINR(perHead)} each)`);
+      }
+      if (imp > 0 && m.daily > 0) {
+        lines.push(`This item costs <strong class="warn">${(imp / m.daily).toFixed(1)} days</strong> of your daily limit.`);
+      }
+      document.getElementById("fuelImpResult").innerHTML = lines.length ? lines.join("<br/>") : "Enter trip or item values to check.";
+    }
+
+    function calcAll() {
+      calcBudget();
+      calcShop();
+      calcSplit();
+      calcDay();
+      calcReality();
+    }
+
+    const ageEl = document.getElementById("userAgeInput");
+    ageEl.value = state.age ?? "";
+    ageEl.addEventListener("input", () => {
+      if (ageEl.value === "") {
+        state.age = "";
+      } else {
+        const clamped = Math.min(80, Math.max(0, parseFloat(ageEl.value) || 0));
+        state.age = clamped;
+      }
+      saveState();
+      calcBudget();
+      calcReality();
+    });
+
+    document.getElementById("incomePeriod").value = state.incomePeriod;
+    document.getElementById("incomePeriod").addEventListener("change", (e) => { state.incomePeriod = e.target.value; saveState(); calcBudget(); });
+    document.getElementById("savingsSlider").value = state.savingsPct;
+    document.getElementById("savingsSlider").addEventListener("input", (e) => { state.savingsPct = +e.target.value; saveState(); calcBudget(); calcDay(); });
+    document.getElementById("preset503020").addEventListener("click", () => { state.savingsPct = 20; document.getElementById("savingsSlider").value = 20; saveState(); calcBudget(); showToast("Savings set to 20%"); });
+    document.getElementById("syncDayBtn").addEventListener("click", () => {
+      const m = getBudgetMetrics();
+      state.daySalary = Math.round(m.monthlyIncome) || "";
+      document.getElementById("daySalary").value = state.daySalary;
+      state.tab = "day";
+      syncTabs();
+      saveState();
+      calcDay();
+      showToast("Sent to Day Plan");
+    });
+
+    bindInput("incomeInput", "income");
+    bindInput("fixedBillsInput", "fixedBills");
+    bindInput("discPrice", "discPrice");
+    bindInput("discMain", "discMain");
+    bindInput("discCoupon", "discCoupon");
+    bindInput("discTax", "discTax");
+    bindInput("packAW", "packAW"); bindInput("packAP", "packAP");
+    bindInput("packBW", "packBW"); bindInput("packBP", "packBP");
+    bindInput("splitTotal", "splitTotal");
+    bindInput("splitTitle", "splitTitle", false);
+    document.getElementById("splitMode").value = state.splitMode;
+    document.getElementById("splitMode").addEventListener("change", (e) => { state.splitMode = e.target.value; saveState(); calcSplit(); });
+
+    document.getElementById("addPersonBtn").addEventListener("click", () => {
+      state.people.push({ name: "", preset: "1", customWeight: "", paid: "" });
+      saveState(); renderPeople(); calcSplit();
+    });
+
+    document.getElementById("downloadCardBtn").addEventListener("click", () => {
+      const canvas = document.getElementById("splitCardCanvas");
+      const link = document.createElement("a");
+      link.download = "smartmoney-split-card.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("Photo card saved!");
+    });
+
+    document.getElementById("copySplitBtn").addEventListener("click", async () => {
+      const { shares, tx } = calcSplit();
+      const title = (state.splitTitle || "").trim() || "Split Bill";
+      const text = `${title} (${fmtINR(state.splitTotal)})\n` +
+        shares.map((s) => `• ${s.name}: ${fmtINR(s.share)}`).join("\n") +
+        (tx.length ? "\nPay: " + tx.map((t) => `${t.from} → ${t.to} ${fmtINR(t.amt)}`).join(", ") : "");
+      try { await navigator.clipboard.writeText(text); showToast("Copied for WhatsApp!"); } catch { showToast("Could not copy automatically"); }
+    });
+
+    bindInput("dayCash", "dayCash");
+    bindInput("daySalary", "daySalary");
+    document.getElementById("addDayItemBtn").addEventListener("click", () => {
+      state.dayItems.push({ name: "", price: "" });
+      saveState(); renderDayItems(); calcDay();
+    });
+    document.getElementById("copyDayBtn").addEventListener("click", async () => {
+      const total = state.dayItems.reduce((a, b) => a + num(b.price), 0);
+      const text = `Day Plan Total: ${fmtINR(total)}\n` + state.dayItems.map((x) => `- ${x.name || "Item"}: ${fmtINR(num(x.price))}`).join("\n");
+      try { await navigator.clipboard.writeText(text); showToast("List copied!"); } catch {}
+    });
+
+    bindInput("infFV", "infFV"); bindInput("infYears", "infYears"); bindInput("infRate", "infRate"); bindInput("infNom", "infNom");
+    bindInput("sipPMT", "sipPMT"); bindInput("sipRate", "sipRate"); bindInput("sipYears", "sipYears");
+    document.getElementById("gstRate").value = state.gstRate;
+    document.getElementById("gstRate").addEventListener("change", (e) => { state.gstRate = +e.target.value; saveState(); calcReality(); });
+    bindInput("gstTotal", "gstTotal");
+    bindInput("fuelKm", "fuelKm"); bindInput("fuelMil", "fuelMil"); bindInput("fuelPrice", "fuelPrice"); bindInput("fuelPeople", "fuelPeople");
+    bindInput("impPrice", "impPrice");
+
+    renderPeople();
+    renderDayItems();
+    syncTabs();
+    calcAll();
+  </script>
+</body>
+</html>
