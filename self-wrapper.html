@@ -429,7 +429,7 @@
     <!-- RIGHT: LIVE PREVIEW -->
     <div class="panel preview-wrapper">
       <canvas id="storyCanvas" width="1080" height="1920"></canvas>
-      <button type="button" class="btn btn-primary" onclick="downloadStory()">⬇️ Download it for yourInsta Story (PNG)</button>
+      <button type="button" class="btn btn-primary" onclick="downloadStory()">⬇️ Download it for your Insta Story (PNG)</button>
       <div class="preview-note">!!HOPE IT HELPS YOU TO INCREASE YOUR VIEWS!! 💗</div>
     </div>
   </div>
@@ -916,7 +916,6 @@
       ctx.fillText(`${rashi.emoji} ${rashi.vedic}`, W - 68, 122);
       ctx.restore();
 
-      // 5. MAIN NAME IN "SYNE" FONT
       const rawName = (document.getElementById('userName').value || 'YOUR NAME').trim().toUpperCase();
       const nameParts = rawName.split(/\s+/);
       const firstLine = nameParts[0] || 'YOUR';
